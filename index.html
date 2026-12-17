@@ -97,9 +97,25 @@
         <span class="text-indigo-700 font-medium">快速切換程度：</span>
         <select id="global-level-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs">
           <option value="all">全部年級 / 全分級</option>
-          <option value="1-6">國小 1–6 年級 (GEPT 初級基礎)</option>
-          <option value="7-9">國中 7–9 年級 (GEPT 初級)</option>
-          <option value="10-12">高中 10–12 年級 (GEPT 中級–高級)</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
         </select>
       </div>
     </div>
@@ -134,7 +150,26 @@
 
         <!-- Level Pills -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <span class="text-xs font-semibold text-slate-500 shrink-0">分級：</span>
+          <span class="text-xs font-semibold text-slate-500 shrink-0">年級：</span><select id="learn-grade-select" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-800 shrink-0"><option value="all">全部年級 / 全分級</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup></select><span class="text-xs font-semibold text-slate-500 shrink-0 ml-1">級別：</span>
           <button class="lvl-pill px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shrink-0" data-lvl="all">全部 (6,008)</button>
           <button class="lvl-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-lvl="1">L1 國小/GEPT初級 (938)</button>
           <button class="lvl-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-lvl="2">L2 國中/GEPT初級 (950)</button>
@@ -245,11 +280,27 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <select id="gram-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
-            <option value="all">全部年級 (1–12年級)</option>
-            <option value="1-6">國小 1–6 年級</option>
-            <option value="7-9">國中 7–9 年級</option>
-            <option value="10-12">高中 10–12 年級</option>
-          </select>
+          <option value="all">全部年級 / 全分級</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
+        </select>
           <select id="gram-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT 分級</option>
             <option value="初級">GEPT 初級</option>
@@ -276,11 +327,27 @@
         </div>
         <div class="flex items-center gap-2">
           <select id="trans-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
-            <option value="all">全部年級</option>
-            <option value="1-6">國小 1–6 年級</option>
-            <option value="7-9">國中 7–9 年級</option>
-            <option value="10-12">高中 10–12 年級</option>
-          </select>
+          <option value="all">全部年級 / 全分級</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
+        </select>
           <select id="trans-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT</option>
             <option value="初級">GEPT 初級</option>
@@ -302,11 +369,27 @@
         </div>
         <div class="flex items-center gap-2">
           <select id="rl-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
-            <option value="all">全部年級</option>
-            <option value="1-6">國小 1–6 年級</option>
-            <option value="7-9">國中 7–9 年級</option>
-            <option value="10-12">高中 10–12 年級</option>
-          </select>
+          <option value="all">全部年級 / 全分級</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
+        </select>
           <select id="rl-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT</option>
             <option value="初級">GEPT 初級</option>
@@ -328,6 +411,31 @@
           <p class="text-sm text-slate-500 mt-1">支援年級分級（1–6 / 7–9 / 10–12年級）、GEPT 分級（初級至高級）與單字數量等級。</p>
         </div>
 
+        <div class="space-y-2">
+          <label for="quiz-grade-select" class="block text-sm font-bold text-slate-800">快速依個別年級出題（選填，優先於下方按鈕）</label>
+          <select id="quiz-grade-select" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-sm font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部年級 / 全分級</option>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8">國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
+          </select>
+        </div>
         <div class="space-y-2.5">
           <label class="block text-sm font-bold text-slate-800">1. 選擇程度／GEPT 分級</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="quiz-diff-grid">
@@ -629,10 +737,26 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">年級程度</label>
                 <select id="t-grade" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                  <option value="1-6">1–6 年級</option>
-                  <option value="7-9" selected>7–9 年級</option>
-                  <option value="10-12">10–12 年級</option>
-                </select>
+          <optgroup label="── 依個別年級（1–12 年級）──">
+            <option value="g1">小學一年級（基礎啟蒙）</option>
+            <option value="g2">小學二年級（基礎詞彙）</option>
+            <option value="g3">小學三年級（L1 基礎）</option>
+            <option value="g4">小學四年級（L1 核心）</option>
+            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
+            <option value="g6">小學六年級（L1–L2 銜接）</option>
+            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
+            <option value="g8" selected>國中二年級（L2 核心 / GEPT初級）</option>
+            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
+            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
+            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
+            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
+          </optgroup>
+          <optgroup label="── 依學習階段 ──">
+            <option value="1-6">國小 1–6 年級（全範圍）</option>
+            <option value="7-9">國中 7–9 年級（全範圍）</option>
+            <option value="10-12">高中 10–12 年級（全範圍）</option>
+          </optgroup>
+        </select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">GEPT 分級</label>
@@ -1058,24 +1182,73 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
 });
 
 // Global Level Sync
-document.getElementById('global-level-select').addEventListener('change', (e) => {
-  const val = e.target.value;
-  document.getElementById('gram-grade-filter').value = val;
-  document.getElementById('trans-grade-filter').value = val;
-  document.getElementById('rl-grade-filter').value = val;
-  if (val === '1-6') learnFilter.lvl = '1';
-  else if (val === '7-9') learnFilter.lvl = '2';
-  else if (val === '10-12') learnFilter.lvl = '3';
-  else learnFilter.lvl = 'all';
+function syncAllGradeSelectors(val) {
+  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+  learnFilter.grade = val;
+  learnFilter.lvl = 'all';
   applyLearnFilter();
   if (activeTab === 'grammar') renderGrammarAndPatterns();
   if (activeTab === 'translation') renderTranslation();
   if (activeTab === 'reading') renderReadingAndListening();
-  showToast(`已切換程度篩選：${val === 'all' ? '全部' : val + ' 年級'}`);
+  showToast(`已切換至：${GRADE_LABELS[val] || val}`);
+}
+document.getElementById('global-level-select').addEventListener('change', (e) => syncAllGradeSelectors(e.target.value));
+const lgs = document.getElementById('learn-grade-select');
+if (lgs) lgs.addEventListener('change', (e) => {
+  learnFilter.grade = e.target.value;
+  learnFilter.lvl = 'all';
+  document.getElementById('global-level-select').value = e.target.value;
+  applyLearnFilter();
+  showToast(`單字篩選：${GRADE_LABELS[e.target.value] || e.target.value}`);
 });
 
 // ==================== LEARN MODULE ====================
-let learnFilter = { lvl: 'all', az: 'ALL', search: '', status: 'all', mode: 'card' };
+
+// ==================== 1–12 INDIVIDUAL GRADE MAPPING ====================
+const GRADE_LABELS = {
+  all: '全部年級',
+  g1: '小學一年級', g2: '小學二年級', g3: '小學三年級',
+  g4: '小學四年級', g5: '小學五年級', g6: '小學六年級',
+  g7: '國中一年級', g8: '國中二年級', g9: '國中三年級',
+  g10: '高中一年級', g11: '高中二年級', g12: '高中三年級',
+  '1-6': '國小 1–6 年級', '7-9': '國中 7–9 年級', '10-12': '高中 10–12 年級'
+};
+
+function matchesStageGrade(itemStage, selectedGrade) {
+  if (!selectedGrade || selectedGrade === 'all') return true;
+  if (selectedGrade === itemStage) return true;
+  if (/^g([1-6])$/.test(selectedGrade)) return itemStage === '1-6';
+  if (/^g([7-9])$/.test(selectedGrade)) return itemStage === '7-9';
+  if (/^g(1[0-2])$/.test(selectedGrade)) return itemStage === '10-12';
+  return false;
+}
+
+function getVocabForGrade(selectedGrade) {
+  if (!selectedGrade || selectedGrade === 'all') return VOCAB;
+  if (selectedGrade === '1-6') return VOCAB.filter(v => v.lvl === 1);
+  if (selectedGrade === '7-9') return VOCAB.filter(v => v.lvl <= 2);
+  if (selectedGrade === '10-12') return VOCAB.filter(v => v.lvl >= 3);
+  const l1 = VOCAB.filter(v => v.lvl === 1);
+  const l2 = VOCAB.filter(v => v.lvl === 2);
+  if (selectedGrade === 'g1') return l1.filter(v => v.w.length <= 4).slice(0, 150);
+  if (selectedGrade === 'g2') return l1.filter(v => v.w.length <= 5).slice(0, 280);
+  if (selectedGrade === 'g3') return l1.slice(0, 400);
+  if (selectedGrade === 'g4') return l1.slice(0, 650);
+  if (selectedGrade === 'g5') return l1;
+  if (selectedGrade === 'g6') return [...l1, ...l2.slice(0, 300)];
+  if (selectedGrade === 'g7') return l2.slice(0, 480);
+  if (selectedGrade === 'g8') return l2;
+  if (selectedGrade === 'g9') return VOCAB.filter(v => v.lvl === 2 || (v.lvl === 3 && v.id % 2 === 0));
+  if (selectedGrade === 'g10') return VOCAB.filter(v => v.lvl === 3);
+  if (selectedGrade === 'g11') return VOCAB.filter(v => v.lvl === 4);
+  if (selectedGrade === 'g12') return VOCAB.filter(v => v.lvl >= 5);
+  return VOCAB;
+}
+
+let learnFilter = { lvl: 'all', grade: 'all', az: 'ALL', search: '', status: 'all', mode: 'card' };
 let filteredVocab = [...VOCAB];
 let fcIndex = 0;
 let isFlipped = false;
@@ -1093,7 +1266,8 @@ const azBar = document.getElementById('az-bar');
 
 function applyLearnFilter(keepOrder = false) {
   const q = learnFilter.search.trim().toLowerCase();
-  filteredVocab = VOCAB.filter(v => {
+  const gradePool = (learnFilter.grade && learnFilter.grade !== 'all') ? getVocabForGrade(learnFilter.grade) : VOCAB;
+  filteredVocab = gradePool.filter(v => {
     if (learnFilter.lvl !== 'all' && v.lvl !== Number(learnFilter.lvl)) return false;
     if (learnFilter.az !== 'ALL' && !v.w.toUpperCase().startsWith(learnFilter.az)) return false;
     if (learnFilter.status === 'mastered' && !state.mastered[v.id]) return false;
@@ -1248,7 +1422,7 @@ function renderGrammarAndPatterns() {
   const gGrade = document.getElementById('gram-grade-filter').value;
   const gGept = document.getElementById('gram-gept-filter').value;
 
-  const gItems = GRAMMAR_BANK.filter(x => (gGrade === 'all' || x.grade === gGrade) && (gGept === 'all' || x.gept === gGept));
+  const gItems = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, gGrade) && (gGept === 'all' || x.gept === gGept));
   const gBox = document.getElementById('gram-quiz-box');
   gBox.innerHTML = gItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無文法題，請選擇「全部年級」或「全部 GEPT 分級」。</div>`
@@ -1274,7 +1448,7 @@ function renderGrammarAndPatterns() {
       </div>
     `).join('');
 
-  const pItems = PATTERN_BANK.filter(x => (gGrade === 'all' || x.grade === gGrade) && (gGept === 'all' || x.gept === gGept));
+  const pItems = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, gGrade) && (gGept === 'all' || x.gept === gGept));
   const pBox = document.getElementById('pat-learn-box');
   pBox.innerHTML = pItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無句型，請調整篩選器。</div>`
@@ -1356,7 +1530,7 @@ document.getElementById('gram-gept-filter').addEventListener('change', renderGra
 function renderTranslation() {
   const g = document.getElementById('trans-grade-filter').value;
   const gept = document.getElementById('trans-gept-filter').value;
-  const items = TRANSLATION_BANK.filter(x => (g === 'all' || x.grade === g) && (gept === 'all' || x.gept === gept));
+  const items = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
   const box = document.getElementById('trans-list');
   box.innerHTML = items.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無翻譯題，請調整篩選器。</div>`
@@ -1394,7 +1568,7 @@ function renderReadingAndListening() {
   const g = document.getElementById('rl-grade-filter').value;
   const gept = document.getElementById('rl-gept-filter').value;
 
-  const rItems = READING_BANK.filter(x => (g === 'all' || x.grade === g) && (gept === 'all' || x.gept === gept));
+  const rItems = READING_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
   document.getElementById('read-box').innerHTML = rItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無閱讀題。</div>`
     : rItems.map(r => `
@@ -1426,7 +1600,7 @@ function renderReadingAndListening() {
       </div>
     `).join('');
 
-  const lItems = LISTENING_BANK.filter(x => (g === 'all' || x.grade === g) && (gept === 'all' || x.gept === gept));
+  const lItems = LISTENING_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
   document.getElementById('listen-box').innerHTML = lItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無聽力題。</div>`
     : lItems.map(l => `
@@ -1538,7 +1712,9 @@ function sampleArray(arr, n) {
   return c.slice(0, n);
 }
 function startQuiz(customPool = null) {
-  const pool = customPool || getPoolByDiff(quizConfig.diff);
+  const qGradeSel = document.getElementById('quiz-grade-select');
+  const qGradeVal = qGradeSel ? qGradeSel.value : 'all';
+  const pool = customPool || (qGradeVal !== 'all' ? getVocabForGrade(qGradeVal) : getPoolByDiff(quizConfig.diff));
   if (!pool.length) { showToast('此範圍目前沒有單字'); return; }
   const selected = sampleArray(pool, Math.min(quizConfig.count, pool.length));
   quizSession.questions = selected.map(target => {
@@ -1690,12 +1866,12 @@ function generateTeacherPaper() {
   let lines = [];
   lines.push(`========================================`);
   lines.push(`【MIR英語家教全能教室・專屬測驗卷與訂正詳解】`);
-  lines.push(`學生：${student} ｜ 程度：${grade} 年級（GEPT ${gept}）`);
+  lines.push(`學生：${student} ｜ 程度：${GRADE_LABELS[grade] || grade}（GEPT ${gept}）`);
   lines.push(`日期：${new Date().toLocaleDateString('zh-TW')}`);
   lines.push(`========================================\n`);
 
   if (cVocab > 0) {
-    let vPool = VOCAB.filter(v => grade === '1-6' ? v.lvl === 1 : grade === '7-9' ? v.lvl <= 2 : v.lvl >= 3);
+    let vPool = getVocabForGrade(grade);
     const picked = sampleArray(vPool, Math.min(cVocab, vPool.length));
     lines.push(`一、精選單字測驗（共 ${picked.length} 題）`);
     picked.forEach((v, i) => {
@@ -1704,7 +1880,7 @@ function generateTeacherPaper() {
     lines.push('');
   }
   if (cGram > 0) {
-    let gPool = GRAMMAR_BANK.filter(x => x.grade === grade || x.gept === gept);
+    let gPool = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!gPool.length) gPool = GRAMMAR_BANK;
     const picked = sampleArray(gPool, Math.min(cGram, gPool.length));
     lines.push(`二、文法選擇與訂正解析（共 ${picked.length} 題）`);
@@ -1717,7 +1893,7 @@ function generateTeacherPaper() {
     lines.push('');
   }
   if (cPat > 0) {
-    let pPool = PATTERN_BANK.filter(x => x.grade === grade || x.gept === gept);
+    let pPool = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!pPool.length) pPool = PATTERN_BANK;
     const picked = sampleArray(pPool, Math.min(cPat, pPool.length));
     lines.push(`三、重要句型練習與詳解（共 ${picked.length} 題）`);
@@ -1728,7 +1904,7 @@ function generateTeacherPaper() {
     lines.push('');
   }
   if (cTrans > 0) {
-    let tPool = TRANSLATION_BANK.filter(x => x.grade === grade || x.gept === gept);
+    let tPool = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!tPool.length) tPool = TRANSLATION_BANK;
     const picked = sampleArray(tPool, Math.min(cTrans, tPool.length));
     lines.push(`四、翻譯練習與參考詳解（共 ${picked.length} 題）`);
