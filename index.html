@@ -29,56 +29,66 @@
 
   <!-- Top Navigation -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Row 1: Brand + Account -->
+      <div class="h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">MIR英語家教全能教室</h1>
+            <p class="text-[11px] text-slate-500 truncate hidden sm:block">1–12年級・GEPT 初級至高級・單字／文法／句型／翻譯／閱讀／聽力／模擬考</p>
+          </div>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">MIR英語家教全能教室</h1>
-          <p class="text-[11px] text-slate-500 hidden md:block">1–12年級・GEPT 初級至高級・單字/文法/句型/翻譯/閱讀/聽力</p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-hdr-guide" type="button" class="hidden px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 flex items-center gap-1 shrink-0" title="開啟使用手冊">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">使用手冊</span>
+          </button>
+          <button id="btn-auth-open" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0">
+            <i data-lucide="user-circle-2" class="w-4 h-4 text-indigo-600"></i>
+            <span id="hdr-user-label" class="max-w-[150px] truncate">登入 / 註冊</span>
+          </button>
+          <button id="btn-hdr-logout" type="button" class="hidden px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 flex items-center gap-1 shrink-0" title="登出帳號">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">登出</span>
+          </button>
         </div>
       </div>
-
-      <!-- Nav Tabs -->
-      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar" role="tablist">
-        <button id="tab-learn" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 bg-white text-indigo-600 shadow-sm shrink-0" data-tab="learn">
+      <!-- Row 2: Full unclipped Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar" role="tablist">
+        <button id="tab-learn" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm shrink-0" data-tab="learn">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>單字</span>
         </button>
-        <button id="tab-grammar" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="grammar">
+        <button id="tab-grammar" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="grammar">
           <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>文法句型</span>
         </button>
-        <button id="tab-translation" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="translation">
+        <button id="tab-translation" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="translation">
           <i data-lucide="languages" class="w-3.5 h-3.5"></i><span>翻譯</span>
         </button>
-        <button id="tab-reading" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="reading">
+        <button id="tab-reading" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="reading">
           <i data-lucide="headphones" class="w-3.5 h-3.5"></i><span>閱讀聽力</span>
         </button>
-        <button id="tab-quiz" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="quiz">
+        <button id="tab-quiz" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="quiz">
           <i data-lucide="zap" class="w-3.5 h-3.5"></i><span>單字測驗</span>
         </button>
-        <button id="tab-mock" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="mock">
+        <button id="tab-mock" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="mock">
           <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i><span>模擬考</span>
         </button>
-        <button id="tab-teacher" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="teacher">
+        <button id="tab-stats" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="stats">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>學習統計</span>
+        </button>
+        <button id="tab-teacher" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="teacher">
           <i data-lucide="mail-check" class="w-3.5 h-3.5"></i><span>老師寄卷</span>
         </button>
-        <button id="tab-stats" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 shrink-0" data-tab="stats">
-          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>統計</span>
-        </button>
       </nav>
-
-      <!-- Account Button -->
-      <button id="btn-auth-open" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0">
-        <i data-lucide="user-circle-2" class="w-4 h-4 text-indigo-600"></i>
-        <span id="hdr-user-label" class="max-w-[110px] truncate">登入 / 註冊</span>
-      </button>
     </div>
   </header>
 
   <!-- Mini Status Strip -->
   <div class="bg-indigo-50/70 border-b border-indigo-100">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-indigo-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-indigo-900">
       <div class="flex items-center gap-4 flex-wrap">
         <span class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -122,7 +132,7 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
     <!-- ==================== TAB 1: LEARN (VOCAB) ==================== -->
     <section id="view-learn" class="space-y-5">
@@ -720,43 +730,49 @@
         <!-- Builder Controls -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">老師出題與訂正寄信</h2>
-            <p class="text-xs text-slate-500 mt-1">可依學生程度自動組卷（含訂正詳解），或載入學生最近一次測驗紀錄寄送至登入信箱。</p>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">老師專用</span>
+              <h2 class="text-lg font-bold text-slate-900">派發無答案作業卷</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">寄給學生的試卷<strong>不含答案與解析</strong>；學生點開專屬連結填答完畢並交卷後，系統才會自動對答、給分並顯示訂正詳解。</p>
           </div>
 
           <div class="space-y-3 text-sm">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">收件人信箱（預設為登入信箱）</label>
-              <input id="t-email" type="email" placeholder="teacher@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">學生收件信箱（LINE 登入學生請填真實 Email）</label>
+              <input id="t-email" type="email" placeholder="student@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">學生姓名／備註</label>
-              <input id="t-student" type="text" placeholder="例如：王小明（國二）" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">學生姓名／班級備註</label>
+              <input id="t-student" type="text" placeholder="例如：王小明（國中二年級）" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">出題邏輯來源</label>
+              <select id="t-source-mode" class="w-full px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-semibold text-indigo-900">
+                <option value="history" selected>依學生學習紀錄（優先抽取錯題本與未熟記單字）</option>
+                <option value="grade">依指定年級與 GEPT 分級隨機組卷</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">年級程度</label>
                 <select id="t-grade" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-          <optgroup label="── 依個別年級（1–12 年級）──">
-            <option value="g1">小學一年級（基礎啟蒙）</option>
-            <option value="g2">小學二年級（基礎詞彙）</option>
-            <option value="g3">小學三年級（L1 基礎）</option>
-            <option value="g4">小學四年級（L1 核心）</option>
-            <option value="g5">小學五年級（L1 進階 / GEPT初級）</option>
-            <option value="g6">小學六年級（L1–L2 銜接）</option>
-            <option value="g7">國中一年級（L2 基礎 / 會考暖身）</option>
-            <option value="g8" selected>國中二年級（L2 核心 / GEPT初級）</option>
-            <option value="g9">國中三年級（L2–L3 / 國中會考）</option>
-            <option value="g10">高中一年級（L3 核心 / GEPT中級）</option>
-            <option value="g11">高中二年級（L4 進階 / 學測核心）</option>
-            <option value="g12">高中三年級（L5–L6 / 學測分科衝刺）</option>
-          </optgroup>
-          <optgroup label="── 依學習階段 ──">
-            <option value="1-6">國小 1–6 年級（全範圍）</option>
-            <option value="7-9">國中 7–9 年級（全範圍）</option>
-            <option value="10-12">高中 10–12 年級（全範圍）</option>
-          </optgroup>
-        </select>
+                  <option value="g1">小學一年級</option>
+                  <option value="g2">小學二年級</option>
+                  <option value="g3">小學三年級</option>
+                  <option value="g4">小學四年級</option>
+                  <option value="g5">小學五年級</option>
+                  <option value="g6">小學六年級</option>
+                  <option value="g7">國中一年級</option>
+                  <option value="g8" selected>國中二年級</option>
+                  <option value="g9">國中三年級</option>
+                  <option value="g10">高中一年級</option>
+                  <option value="g11">高中二年級</option>
+                  <option value="g12">高中三年級</option>
+                  <option value="1-6">國小 1–6 年級</option>
+                  <option value="7-9">國中 7–9 年級</option>
+                  <option value="10-12">高中 10–12 年級</option>
+                </select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">GEPT 分級</label>
@@ -772,28 +788,28 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">包含題型與題數</label>
               <div class="grid grid-cols-2 gap-2 text-xs">
                 <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
-                  <span>單字題</span>
-                  <input id="t-cnt-vocab" type="number" min="0" max="30" value="5" class="w-12 text-center border rounded bg-white py-0.5" />
+                  <span>單字選擇</span>
+                  <input id="t-cnt-vocab" type="number" min="0" max="20" value="5" class="w-12 text-center border rounded bg-white py-0.5" />
                 </label>
                 <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
-                  <span>文法題</span>
-                  <input id="t-cnt-gram" type="number" min="0" max="15" value="3" class="w-12 text-center border rounded bg-white py-0.5" />
+                  <span>文法選擇</span>
+                  <input id="t-cnt-gram" type="number" min="0" max="10" value="3" class="w-12 text-center border rounded bg-white py-0.5" />
                 </label>
                 <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
-                  <span>句型題</span>
-                  <input id="t-cnt-pat" type="number" min="0" max="8" value="2" class="w-12 text-center border rounded bg-white py-0.5" />
+                  <span>句型選擇</span>
+                  <input id="t-cnt-pat" type="number" min="0" max="6" value="2" class="w-12 text-center border rounded bg-white py-0.5" />
                 </label>
                 <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
                   <span>翻譯題</span>
-                  <input id="t-cnt-trans" type="number" min="0" max="7" value="2" class="w-12 text-center border rounded bg-white py-0.5" />
+                  <input id="t-cnt-trans" type="number" min="0" max="5" value="2" class="w-12 text-center border rounded bg-white py-0.5" />
                 </label>
               </div>
             </div>
             <button id="btn-t-generate" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
-              生成綜合題目與訂正詳解
+              生成無答案作業卷與線上作答連結
             </button>
-            <button id="btn-t-load-last" type="button" class="w-full py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs">
-              載入學生最近一次單字測驗紀錄
+            <button id="btn-t-preview-student" type="button" class="w-full py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold text-xs">
+              預覽學生線上作答畫面
             </button>
           </div>
         </div>
@@ -801,18 +817,41 @@
         <!-- Preview & Send -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-slate-900">試卷與訂正詳解預覽</h3>
+            <div>
+              <h3 class="font-bold text-slate-900">寄給學生的信件預覽（無答案版）</h3>
+              <p id="t-link-status" class="text-[11px] text-emerald-700 hidden mt-0.5">已產生專屬線上作答連結，學生填答後可自動對答給分與顯示解析。</p>
+            </div>
             <div class="flex flex-wrap gap-2">
               <button id="btn-t-copy" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">複製全文</button>
               <button id="btn-t-download" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">下載 .txt</button>
               <button id="btn-t-mailto" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i> 寄送到信箱
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> 寄送作業卷給學生
               </button>
             </div>
           </div>
-          <textarea id="t-preview" rows="16" class="w-full flex-1 p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="點擊左側「生成綜合題目與訂正詳解」即可產生完整試卷內容..."></textarea>
+          <textarea id="t-preview" rows="16" class="w-full flex-1 p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="點擊左側「生成無答案作業卷與線上作答連結」，系統將自動產生不含答案的題目與學生作答網址..."></textarea>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== STUDENT ASSIGNMENT VIEW (線上作業作答 → 自動對答詳解) ==================== -->
+    <section id="view-assignment" class="hidden space-y-5 max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">老師派發作業卷</span>
+          <h2 id="asn-title" class="text-lg font-extrabold text-slate-900 mt-1">專屬英語練習卷</h2>
+          <p id="asn-meta" class="text-xs text-slate-500">請填寫所有題目後，點擊「交卷並自動對答評分」查看分數與完整答案解析。</p>
+        </div>
+        <button id="btn-asn-submit" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+          交卷並自動對答評分
+        </button>
+      </div>
+      <div id="asn-score-banner" class="hidden bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm text-center space-y-2">
+        <div class="text-sm font-bold text-emerald-700">自動批改完成！</div>
+        <div id="asn-score-num" class="text-3xl font-extrabold text-indigo-600">0 分</div>
+        <p id="asn-score-detail" class="text-xs text-slate-600"></p>
+      </div>
+      <div id="asn-questions-box" class="space-y-4"></div>
     </section>
 
     <!-- ==================== TAB 7: STATS & MISTAKES ==================== -->
@@ -883,8 +922,18 @@
         <button id="btn-auth-close" type="button" class="hidden text-slate-400 hover:text-slate-700 text-xl font-bold leading-none p-1">&times;</button>
       </div>
 
+      <div id="auth-line-loading" class="hidden py-8 text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+        <p class="text-sm font-bold text-slate-800">LINE 帳號驗證登入中，請稍候…</p>
+        <p class="text-xs text-slate-500">完成後將直接進入 MIR英語家教全能教室</p>
+      </div>
+      <div id="auth-form-container" class="space-y-4">
       <form id="auth-email-form" class="space-y-3">
         <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">學生姓名（供老師辨識，選填）</label>
+          <input id="auth-display-name" type="text" placeholder="例如：王小明（國二）" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+                <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">電子信箱 (Email)</label>
           <input id="auth-email" type="email" required placeholder="tutor@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
@@ -905,10 +954,28 @@
       <button id="btn-line-login" type="button" class="w-full py-2.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm flex items-center justify-center gap-2">
         <span>使用 LINE 帳號快速登入</span>
       </button>
+      </div>
 
-      <div id="auth-logged-in-actions" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-        <span class="text-slate-600">目前登入：<strong id="auth-current-email"></strong></span>
-        <button id="btn-logout" type="button" class="text-rose-600 font-semibold hover:underline">登出</button>
+      <div id="auth-logged-in-actions" class="hidden pt-3 border-t border-slate-100 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-600 truncate">目前登入：<strong id="auth-current-email"></strong></span>
+          <button id="btn-logout" type="button" class="text-rose-600 font-semibold hover:underline shrink-0">登出</button>
+        </div>
+        <div id="student-name-edit-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="block font-bold text-slate-800">學生姓名（供老師辨識）</label>
+          <div class="flex gap-2">
+            <input id="edit-display-name" type="text" placeholder="輸入讓老師辨識的姓名" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+            <button id="btn-save-display-name" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold shrink-0">儲存姓名</button>
+          </div>
+        </div>
+        <div id="student-email-bind-box" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+          <label class="block font-bold text-indigo-900">綁定收件用 Email（供接收老師派發作業卷）</label>
+          <div class="flex gap-2">
+            <input id="bind-contact-email" type="email" placeholder="請輸入學生常用 Email" class="flex-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs" />
+            <button id="btn-save-contact-email" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold shrink-0">儲存</button>
+          </div>
+          <p id="bind-email-note" class="text-[11px] text-indigo-700"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -921,6 +988,93 @@
       <div class="flex justify-end gap-2.5 pt-2">
         <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">取消</button>
         <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Student Usage Guide Modal -->
+  <div id="student-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">學生使用手冊</h3>
+            <p class="text-xs text-slate-500">歡迎來到 MIR英語家教全能教室</p>
+          </div>
+        </div>
+        <button id="btn-student-guide-x" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none font-bold">&times;</button>
+      </div>
+      <div class="overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 pr-1 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <p class="font-bold text-indigo-900">1. 設定學生姓名與收件信箱（LINE 登入必看）</p>
+          <p class="mt-0.5">點擊右上角姓名按鈕，可隨時更改讓老師辨識的<strong>「學生姓名」</strong>。若使用 LINE 登入，請一併<strong>「綁定收件用 Email」</strong>，以便接收老師派發的練習卷；若與 Email 登入信箱相同，學習紀錄會自動整合。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">2. 選擇你的年級與 GEPT 分級</p>
+          <p class="mt-0.5">上方狀態列的「快速切換程度」可細選<strong>小學一年級至高中三年級（1–12 年級）</strong>或整個學習階段，全站的單字、文法句型、翻譯與閱讀聽力都會同步切換。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">3. 六大自主學習與正式模擬考</p>
+          <p class="mt-0.5">可在<strong>單字</strong>（6,008 字發音單字卡／清單）、<strong>文法句型</strong>、<strong>翻譯</strong>、<strong>閱讀聽力</strong>自由練習；準備大考可進入<strong>單字測驗</strong>或<strong>模擬考</strong>（國中會考、大學學測、分科測驗、GEPT 初至高級），交卷後會自動批改與收錄錯題。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+          <p class="font-bold text-emerald-900">4. 完成老師派發的「無答案作業卷」</p>
+          <p class="mt-0.5">點開老師寄到信箱的專屬作業連結後，先專心填答所有題目（作答前不顯示答案）。完成後點擊<strong>「交卷並自動對答評分」</strong>，即可立即看到分數、正解與詳細訂正解析。</p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="chk-hide-student-guide" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+          <span>之後不再自動顯示（可隨時從右上角「使用手冊」查看）</span>
+        </label>
+        <button id="btn-close-student-guide" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shrink-0">開始學習</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Usage Guide Modal -->
+  <div id="teacher-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">教師使用手冊</h3>
+            <p class="text-xs text-slate-500">老師專用權限操作指南（MIR英語家教全能教室）</p>
+          </div>
+        </div>
+        <button id="btn-teacher-guide-x" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none font-bold">&times;</button>
+      </div>
+      <div class="overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 pr-1 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <p class="font-bold text-amber-900">1. 老師專屬權限與帳號識別</p>
+          <p class="mt-0.5"><code>rogertien1011@gmail.com</code>（含綁定此信箱的 LINE 帳號）登入後會自動取得<strong>【老師】</strong>標籤，並解鎖橘黃色的<strong>「老師寄卷」</strong>分頁（學生帳號完全看不到）。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">2. 派發「無答案作業卷」與專屬作答連結</p>
+          <p class="mt-0.5">進入<strong>「老師寄卷」</strong>分頁，填寫學生真實 Email（LINE 學生請避免填 <code>@line.local</code>）、學生姓名，選擇<strong>「依學生學習紀錄（優先抽取錯題本與未熟記單字）」</strong>或<strong>「依指定年級與 GEPT 分級隨機組卷」</strong>，點擊<strong>「生成無答案作業卷與線上作答連結」</strong>。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900">3. 寄送前預覽與自動對答機制</p>
+          <p class="mt-0.5">可先點擊<strong>「預覽學生線上作答畫面」</strong>確認題目無誤且未洩漏答案。寄出後，學生點開信件內的專屬連結填答並交卷，系統會自動計算百分制分數、顯示正確答案與完整訂正解析，並自動收錄錯題。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <p class="font-bold text-indigo-900">4. 1–12 年級與四大正式模擬考</p>
+          <p class="mt-0.5">課堂中可直接利用<strong>「快速切換程度」</strong>切換小一至高三個別年級，或使用<strong>「模擬考」</strong>分頁演練國中教育會考（CAP）、大學學測（GSAT）、分科測驗（AST）與 GEPT 初至高級正式題型；右上角可隨時重開本手冊或點擊「登出」。</p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="chk-hide-teacher-guide" type="checkbox" class="rounded border-slate-300 text-amber-600" />
+          <span>之後不再自動顯示（可隨時從右上角「使用手冊」查看）</span>
+        </label>
+        <button id="btn-close-teacher-guide" type="button" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shrink-0">進入教室</button>
       </div>
     </div>
   </div>
@@ -977,7 +1131,7 @@ function resolveUserRole(email) {
   return TEACHER_EMAILS.includes(e) ? 'teacher' : 'student';
 }
 function isTeacherUser() {
-  return !!(state.user && (state.user.role === 'teacher' || resolveUserRole(state.user.email) === 'teacher'));
+  return !!(state.user && (state.user.role === 'teacher' || resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher'));
 }
 
 const STORAGE_KEY = 'tw_tutor_vocab_state_v2';
@@ -1005,8 +1159,58 @@ function loadState() {
   } catch (e) {}
 }
 
+
+// ==================== EMAIL & LINE ACCOUNT UNIFICATION ====================
+const SHARED_EMAIL_PREFIX = 'tw_tutor_shared_email_';
+function getCanonicalEmail(u) {
+  if (!u) return '';
+  if (u.contactEmail && !u.contactEmail.endsWith('@line.local')) return u.contactEmail.trim().toLowerCase();
+  if (u.email && !u.email.endsWith('@line.local')) return u.email.trim().toLowerCase();
+  return '';
+}
+
+function mergeProgressByEmail(emailKey) {
+  if (!emailKey) return;
+  try {
+    const raw = localStorage.getItem(SHARED_EMAIL_PREFIX + emailKey);
+    if (raw) {
+      const other = JSON.parse(raw);
+      if (other && typeof other === 'object') {
+        state.mastered = { ...(other.mastered || {}), ...(state.mastered || {}) };
+        state.starred = { ...(other.starred || {}), ...(state.starred || {}) };
+        const mergedHist = [...(state.history || []), ...(Array.isArray(other.history) ? other.history : [])];
+        const seen = new Set();
+        state.history = mergedHist.filter(h => {
+          const k = `${h.date}|${h.diff}|${h.score}|${h.total}`;
+          if (seen.has(k)) return false;
+          seen.add(k); return true;
+        }).slice(0, 30);
+        if (other.displayName && state.user && !state.user.displayName) {
+          state.user.displayName = other.displayName;
+          state.user.name = other.displayName;
+        }
+      }
+    }
+    localStorage.setItem(SHARED_EMAIL_PREFIX + emailKey, JSON.stringify({
+      mastered: state.mastered,
+      starred: state.starred,
+      history: state.history,
+      displayName: (state.user && (state.user.displayName || state.user.name)) || ''
+    }));
+  } catch (e) {}
+}
+
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const ck = getCanonicalEmail(state.user);
+    if (ck) {
+      localStorage.setItem(SHARED_EMAIL_PREFIX + ck, JSON.stringify({
+        mastered: state.mastered, starred: state.starred, history: state.history,
+        displayName: (state.user && (state.user.displayName || state.user.name)) || ''
+      }));
+    }
+  } catch (e) {}
   updateHeaderStats();
 }
 
@@ -1036,59 +1240,54 @@ function syncAuthGate() {
   const closeBtn = document.getElementById('btn-auth-close');
   if (!modal) return;
   if (state.user) {
-    modal.classList.add('hidden');
-    if (closeBtn) closeBtn.classList.remove('hidden');
-  } else {
-    modal.classList.remove('hidden');
-    if (closeBtn) closeBtn.classList.add('hidden');
-  }
-}
-
-async function handleLineOAuthCallback() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get('code');
-    if (!code || !sb) return;
-    const redirectUri = window.location.origin + window.location.pathname;
-    const { data, error } = await sb.functions.invoke('line-auth', {
-      body: { code, redirect_uri: redirectUri }
-    });
-    if (error || !data || !data.profile) throw (error || new Error('LINE 驗證失敗'));
-    state.user = {
-      email: (data.user && data.user.email) || `line_${data.profile.userId}@line.local`,
-      provider: 'line',
-      name: data.profile.displayName || 'LINE 用戶'
-    };
-    saveState();
-    window.history.replaceState({}, document.title, window.location.pathname);
-    syncAuthGate();
-    showToast(`歡迎回來，${state.user.name}！`);
-  } catch (ex) {
-    showToast(`LINE 登入失敗：${ex.message || '請稍後再試'}`);
-  }
-}
-
-function updateHeaderStats() {
-  document.getElementById('hdr-mastered').textContent = Object.keys(state.mastered).length.toLocaleString();
-  document.getElementById('hdr-mistakes').textContent = Object.keys(state.starred).length.toLocaleString();
-  document.getElementById('hdr-quizzes').textContent = state.history.length.toLocaleString();
-  const qm = document.getElementById('quiz-mistake-count-label');
-  if (qm) qm.textContent = `目前 ${Object.keys(state.starred).length} 字`;
-
-  const lbl = document.getElementById('hdr-user-label');
-  const curEmail = document.getElementById('auth-current-email');
-  const loggedBox = document.getElementById('auth-logged-in-actions');
-  const tEmail = document.getElementById('t-email');
-  if (state.user) {
-    state.user.role = resolveUserRole(state.user.email);
-    const roleTag = state.user.role === 'teacher' ? '【老師】' : '';
-    lbl.textContent = roleTag + (state.user.provider === 'line' ? `LINE: ${state.user.name}` : state.user.email);
-    if (curEmail) curEmail.textContent = `${roleTag}${state.user.email || state.user.name}`;
+    state.user.role = (resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher') ? 'teacher' : 'student';
+    const isT = isTeacherUser();
+    const isLineSynthetic = (state.user.email || '').endsWith('@line.local');
+    const roleTag = isT ? '【老師】' : '';
+    const shownName = (state.user.displayName || state.user.name || '').trim();
+    lbl.textContent = roleTag + (shownName ? shownName : state.user.email);
+    const editNameIn = document.getElementById('edit-display-name');
+    if (editNameIn && document.activeElement !== editNameIn) editNameIn.value = state.user.displayName || state.user.name || '';
+    if (curEmail) {
+      curEmail.textContent = isLineSynthetic
+        ? `${roleTag}${state.user.name}（LINE 帳號${state.user.contactEmail ? '・' + state.user.contactEmail : '・未綁定信箱'}）`
+        : `${roleTag}${state.user.email || state.user.name}`;
+    }
     if (loggedBox) loggedBox.classList.remove('hidden');
-    if (tEmail && !tEmail.value && state.user.email) tEmail.value = state.user.email;
+    const hOut = document.getElementById('btn-hdr-logout'); if (hOut) hOut.classList.remove('hidden');
+    const hG = document.getElementById('btn-hdr-guide'); if (hG) hG.classList.remove('hidden');
+
+    // Toggle student email bind box for LINE synthetic accounts
+    const bindBox = document.getElementById('student-email-bind-box');
+    const bindInput = document.getElementById('bind-contact-email');
+    const bindNote = document.getElementById('bind-email-note');
+    if (bindBox) {
+      if (isLineSynthetic) {
+        bindBox.classList.remove('hidden');
+        if (bindInput && !bindInput.value) bindInput.value = state.user.contactEmail || '';
+        if (bindNote) bindNote.textContent = state.user.contactEmail ? `目前已綁定：${state.user.contactEmail}` : 'LINE 帳號預設不提供真實 Email，請填寫常用信箱以便老師寄送作業卷。';
+      } else {
+        bindBox.classList.add('hidden');
+      }
+    }
+
+    // Teacher-only tab & buttons visibility
+    const tTab = document.getElementById('tab-teacher');
+    if (tTab) tTab.classList.toggle('hidden', !isT);
+    const btnMockEmail = document.getElementById('btn-mock-email');
+    if (btnMockEmail) btnMockEmail.classList.toggle('hidden', !isT);
+    const btnQuizEmail = document.getElementById('btn-send-this-result');
+    if (btnQuizEmail) btnQuizEmail.classList.toggle('hidden', !isT);
+
+    // Pre-fill teacher recipient only when not a synthetic @line.local address
+    if (tEmail && !tEmail.value && !isLineSynthetic) tEmail.value = state.user.email;
   } else {
     lbl.textContent = '登入 / 註冊';
     if (loggedBox) loggedBox.classList.add('hidden');
+    const hOut = document.getElementById('btn-hdr-logout'); if (hOut) hOut.classList.add('hidden');
+    const hG = document.getElementById('btn-hdr-guide'); if (hG) hG.classList.add('hidden');
+    const tTab = document.getElementById('tab-teacher');
+    if (tTab) tTab.classList.add('hidden');
   }
 }
 
@@ -1104,6 +1303,7 @@ document.getElementById('auth-email-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const email = document.getElementById('auth-email').value.trim();
   const pw = document.getElementById('auth-password').value;
+  const customName = (document.getElementById('auth-display-name').value || '').trim();
   const err = document.getElementById('auth-error');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     err.textContent = '請輸入有效的 Email 格式。';
@@ -1118,9 +1318,11 @@ document.getElementById('auth-email-form').addEventListener('submit', (e) => {
   err.classList.add('hidden');
   if (sb) {
     handleSupabaseEmailAuth(email, pw).then(u => {
-      state.user = { email: (u && u.email) || email, provider: 'email', name: email.split('@')[0] };
+      state.user = { email: (u && u.email) || email, provider: 'email', name: customName || email.split('@')[0], displayName: customName || email.split('@')[0] };
+      mergeProgressByEmail(email.toLowerCase());
       saveState();
       syncAuthGate();
+      openUsageGuide(false);
       showToast(`已透過 Supabase 登入：${email}`);
     }).catch(ex => {
       err.textContent = ex.message || '登入失敗，請檢查帳密';
@@ -1128,7 +1330,7 @@ document.getElementById('auth-email-form').addEventListener('submit', (e) => {
     });
     return;
   }
-  state.user = { email, provider: 'email', name: email.split('@')[0] };
+  state.user = { email, provider: 'email', name: customName || email.split('@')[0], displayName: customName || email.split('@')[0] };
   saveState();
   document.getElementById('auth-modal').classList.add('hidden');
   showToast(`已登入：${email}`);
@@ -1145,6 +1347,17 @@ document.getElementById('btn-line-login').addEventListener('click', () => {
   document.getElementById('auth-modal').classList.add('hidden');
   showToast('已透過 LINE 示範帳號登入（填入 LINE Channel ID 後即啟用正式 OAuth）');
 });
+
+const hdrLogoutBtn = document.getElementById('btn-hdr-logout');
+if (hdrLogoutBtn) {
+  hdrLogoutBtn.addEventListener('click', () => {
+    state.user = null;
+    saveState();
+    syncAuthGate();
+    showToast('已登出帳號');
+  });
+}
+
 document.getElementById('btn-logout').addEventListener('click', () => {
   state.user = null;
   saveState();
@@ -1155,19 +1368,31 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 // ==================== TAB NAVIGATION ====================
 let activeTab = 'learn';
 function switchTab(tab) {
+  if (tab === 'teacher' && !isTeacherUser()) {
+    showToast('此功能僅限老師權限帳號使用');
+    return;
+  }
   activeTab = tab;
+  const assignView = document.getElementById('view-assignment');
+  if (assignView && tab !== 'assignment') assignView.classList.add('hidden');
   ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'teacher', 'stats'].forEach(t => {
     const view = document.getElementById(`view-${t}`);
     const btn = document.getElementById(`tab-${t}`);
     if (!view || !btn) return;
     if (t === tab) {
       view.classList.remove('hidden');
-      btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
-      btn.classList.remove('text-slate-600');
+      if (t === 'teacher') {
+        btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-600 text-white shadow-sm shrink-0 border border-amber-600';
+      } else {
+        btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm shrink-0';
+      }
     } else {
       view.classList.add('hidden');
-      btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
-      btn.classList.add('text-slate-600');
+      if (t === 'teacher') {
+        btn.className = 'nav-tab ' + (isTeacherUser() ? '' : 'hidden ') + 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200';
+      } else {
+        btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
+      }
     }
   });
   if (tab === 'stats') renderStatsView();
@@ -1853,118 +2078,285 @@ document.getElementById('btn-send-this-result').addEventListener('click', () => 
   loadLastQuizToTeacher();
 });
 
-// ==================== TEACHER EXPORT & EMAIL MODULE ====================
+// ==================== TEACHER EXPORT (NO-ANSWER) & STUDENT ASSIGNMENT ENGINE ====================
+let currentGeneratedAssignment = null;
+let activeStudentAssignment = null;
+
+function encodeAssignment(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return encodeURIComponent(btoa(bin));
+}
+function decodeAssignment(b64) {
+  const bin = atob(decodeURIComponent(b64));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 function generateTeacherPaper() {
-  const student = document.getElementById('t-student').value.trim() || '學生';
+  const student = document.getElementById('t-student').value.trim() || '同學';
   const grade = document.getElementById('t-grade').value;
   const gept = document.getElementById('t-gept').value;
+  const mode = document.getElementById('t-source-mode').value;
   const cVocab = Number(document.getElementById('t-cnt-vocab').value) || 0;
   const cGram = Number(document.getElementById('t-cnt-gram').value) || 0;
   const cPat = Number(document.getElementById('t-cnt-pat').value) || 0;
   const cTrans = Number(document.getElementById('t-cnt-trans').value) || 0;
 
-  let lines = [];
-  lines.push(`========================================`);
-  lines.push(`【MIR英語家教全能教室・專屬測驗卷與訂正詳解】`);
-  lines.push(`學生：${student} ｜ 程度：${GRADE_LABELS[grade] || grade}（GEPT ${gept}）`);
-  lines.push(`日期：${new Date().toLocaleDateString('zh-TW')}`);
-  lines.push(`========================================\n`);
-
+  const items = [];
+  // 1. Vocab MC (prefer student mistakes & unmastered when mode === 'history')
   if (cVocab > 0) {
-    let vPool = getVocabForGrade(grade);
-    const picked = sampleArray(vPool, Math.min(cVocab, vPool.length));
-    lines.push(`一、精選單字測驗（共 ${picked.length} 題）`);
-    picked.forEach((v, i) => {
-      lines.push(`  ${i+1}. ${v.w} (${v.pos})  →  正解：${v.zh} [Level ${v.lvl}]`);
+    let vPool = [];
+    if (mode === 'history') {
+      const mistakes = VOCAB.filter(v => state.starred[v.id]);
+      const unmastered = getVocabForGrade(grade).filter(v => !state.mastered[v.id] && !state.starred[v.id]);
+      vPool = [...sampleArray(mistakes, Math.min(cVocab, mistakes.length)), ...sampleArray(unmastered, cVocab)];
+    } else {
+      vPool = sampleArray(getVocabForGrade(grade), cVocab);
+    }
+    const picked = vPool.slice(0, cVocab);
+    picked.forEach(v => {
+      const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && Math.abs(x.lvl - v.lvl) <= 1), 3);
+      const choices = sampleArray([v, ...dist], 4);
+      items.push({
+        kind: 'mc',
+        section: '單字選擇',
+        vocabId: v.id,
+        q: `${v.w} (${v.pos}) 的中文釋義為何？`,
+        opts: choices.map(c => c.zh),
+        ans: choices.findIndex(c => c.id === v.id),
+        exp: `${v.w} (${v.pos}) [Level ${v.lvl}] 意為「${v.zh}」。`
+      });
     });
-    lines.push('');
   }
+  // 2. Grammar MC
   if (cGram > 0) {
     let gPool = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!gPool.length) gPool = GRAMMAR_BANK;
-    const picked = sampleArray(gPool, Math.min(cGram, gPool.length));
-    lines.push(`二、文法選擇與訂正解析（共 ${picked.length} 題）`);
-    picked.forEach((g, i) => {
-      lines.push(`  ${i+1}. ${g.q}`);
-      lines.push(`     選項：${g.opts.map((o, oi) => `(${String.fromCharCode(65+oi)}) ${o}`).join('  ')}`);
-      lines.push(`     ★ 正解：(${String.fromCharCode(65+g.ans)}) ${g.opts[g.ans]}`);
-      lines.push(`     ✎ 訂正解釋：${g.exp}`);
+    sampleArray(gPool, Math.min(cGram, gPool.length)).forEach(g => {
+      items.push({ kind: 'mc', section: `文法選擇・${g.topic}`, q: g.q, opts: g.opts, ans: g.ans, exp: g.exp });
     });
-    lines.push('');
   }
+  // 3. Pattern MC
   if (cPat > 0) {
     let pPool = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!pPool.length) pPool = PATTERN_BANK;
-    const picked = sampleArray(pPool, Math.min(cPat, pPool.length));
-    lines.push(`三、重要句型練習與詳解（共 ${picked.length} 題）`);
-    picked.forEach((p, i) => {
-      lines.push(`  ${i+1}. [${p.title}] ${p.q}`);
-      lines.push(`     ★ 正解：${p.opts[p.ans]} ｜ 訂正解釋：${p.exp}`);
+    sampleArray(pPool, Math.min(cPat, pPool.length)).forEach(p => {
+      items.push({ kind: 'mc', section: `句型練習・${p.title}`, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp });
     });
-    lines.push('');
   }
+  // 4. Translation
   if (cTrans > 0) {
     let tPool = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!tPool.length) tPool = TRANSLATION_BANK;
-    const picked = sampleArray(tPool, Math.min(cTrans, tPool.length));
-    lines.push(`四、翻譯練習與參考詳解（共 ${picked.length} 題）`);
-    picked.forEach((t, i) => {
-      lines.push(`  ${i+1}. (${t.dir}) ${t.prompt}`);
-      lines.push(`     ★ 參考答案：${t.ans}`);
-      lines.push(`     ✎ 訂正解釋：${t.exp}`);
+    sampleArray(tPool, Math.min(cTrans, tPool.length)).forEach(t => {
+      items.push({ kind: 'trans', section: `翻譯練習 (${t.dir})`, q: t.prompt, hint: t.hint, ansText: t.ans, exp: t.exp });
     });
   }
+
+  const asnObj = {
+    title: `${student}・${GRADE_LABELS[grade] || grade} (GEPT ${gept}) 練習卷`,
+    student,
+    gradeLabel: GRADE_LABELS[grade] || grade,
+    gept,
+    modeLabel: mode === 'history' ? '依學習紀錄弱點加強' : '依年級分級組卷',
+    date: new Date().toLocaleDateString('zh-TW'),
+    items
+  };
+  currentGeneratedAssignment = asnObj;
+
+  const baseUrl = window.location.origin + window.location.pathname;
+  const link = `${baseUrl}?assignment=${encodeAssignment(asnObj)}`;
+
+  // Email body contains NO ANSWERS — only clean questions + online auto-grade link!
+  const lines = [
+    `【MIR英語家教全能教室・課後專屬練習卷】`,
+    `同學：${student} ｜ 程度：${asnObj.gradeLabel}（GEPT ${gept}）`,
+    `組卷方式：${asnObj.modeLabel} ｜ 日期：${asnObj.date}`,
+    `----------------------------------------`,
+    `★ 請點擊以下「線上作答連結」填寫題目，交卷後系統將自動對答評分並顯示完整答案解析：`,
+    link,
+    `----------------------------------------`,
+    `以下為本次題目預覽（不含答案）：\n`
+  ];
+  items.forEach((it, i) => {
+    lines.push(`${i+1}. [${it.section}] ${it.q}`);
+    if (it.kind === 'mc') {
+      lines.push(`   ${it.opts.map((o, oi) => `(${String.fromCharCode(65+oi)}) ${o}`).join('   ')}`);
+    } else if (it.hint) {
+      lines.push(`   提示：${it.hint}`);
+    }
+    lines.push('');
+  });
+  lines.push(`填答完畢請按「交卷並自動對答評分」，即可獲得分數與老師詳解！`);
+  lines.push(`— MIR英語家教全能教室`);
+
   document.getElementById('t-preview').value = lines.join('\n');
-  showToast('已生成完整試卷與訂正詳解');
+  document.getElementById('t-link-status').classList.remove('hidden');
+  showToast(`已生成 ${items.length} 題無答案作業卷與線上作答連結`);
 }
 
-function loadLastQuizToTeacher() {
-  if (!state.lastQuizDetail) { showToast('尚未有單字測驗紀錄'); return; }
-  const d = state.lastQuizDetail;
-  let lines = [
-    `【學生單字測驗報告與訂正清單】`,
-    `時間：${d.date} ｜ 範圍：${d.diff} ｜ 題型：${d.qtype}`,
-    `得分：${d.score} / ${d.total}（正確率 ${d.acc}%）`,
-    `----------------------------------------`,
-    ...d.items.map((it, i) => `${i+1}. [${it.ok ? '✓ 對' : '✗ 錯'}] ${it.w} (${it.pos}) — ${it.zh} [Level ${it.lvl}]`)
-  ];
-  document.getElementById('t-preview').value = lines.join('\n');
-  showToast('已載入最近一次測驗紀錄');
+function openStudentAssignment(asnObj) {
+  activeStudentAssignment = asnObj;
+  ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'teacher', 'stats'].forEach(t => {
+    const v = document.getElementById(`view-${t}`); if (v) v.classList.add('hidden');
+  });
+  document.getElementById('view-assignment').classList.remove('hidden');
+  document.getElementById('asn-title').textContent = asnObj.title || '老師派發練習卷';
+  document.getElementById('asn-meta').textContent = `日期：${asnObj.date || ''} ｜ 程度：${asnObj.gradeLabel || ''}（GEPT ${asnObj.gept || ''}）｜ 共 ${asnObj.items.length} 題（交卷前不顯示答案）`;
+  document.getElementById('asn-score-banner').classList.add('hidden');
+  document.getElementById('btn-asn-submit').classList.remove('hidden');
+
+  const box = document.getElementById('asn-questions-box');
+  box.innerHTML = asnObj.items.map((it, i) => `
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="asn-card-${i}">
+      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">第 ${i+1} 題・${escapeHtml(it.section)}</span>
+      <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(it.q)}</p>
+      ${it.kind === 'mc' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${it.opts.map((o, oi) => `
+            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer text-sm">
+              <input type="radio" name="asn_q_${i}" value="${oi}" class="text-indigo-600" />
+              <span><strong>(${String.fromCharCode(65+oi)})</strong> ${escapeHtml(o)}</span>
+            </label>
+          `).join('')}
+        </div>
+      ` : `
+        ${it.hint ? `<p class="text-xs text-slate-500">提示：${escapeHtml(it.hint)}</p>` : ''}
+        <textarea id="asn-trans-${i}" rows="2" placeholder="請在此填入你的翻譯..." class="w-full p-3 rounded-xl border border-slate-200 text-sm"></textarea>
+      `}
+      <div id="asn-exp-${i}" class="hidden p-3.5 rounded-xl text-xs sm:text-sm"></div>
+    </div>
+  `).join('');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+document.getElementById('btn-asn-submit').addEventListener('click', () => {
+  if (!activeStudentAssignment) return;
+  let mcTotal = 0, mcCorrect = 0;
+  activeStudentAssignment.items.forEach((it, i) => {
+    const expEl = document.getElementById(`asn-exp-${i}`);
+    if (it.kind === 'mc') {
+      mcTotal++;
+      const checked = document.querySelector(`input[name="asn_q_${i}"]:checked`);
+      const userAns = checked ? Number(checked.value) : -1;
+      const ok = userAns === it.ans;
+      if (ok) mcCorrect++;
+      else if (typeof it.vocabId === 'number') state.starred[it.vocabId] = true;
+      document.querySelectorAll(`input[name="asn_q_${i}"]`).forEach(inp => inp.disabled = true);
+      expEl.className = `p-3.5 rounded-xl text-xs sm:text-sm ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+      expEl.innerHTML = `<strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'}</strong> 正解：(${String.fromCharCode(65+it.ans)}) ${escapeHtml(it.opts[it.ans])}<br/>訂正解析：${escapeHtml(it.exp)}`;
+    } else {
+      const ta = document.getElementById(`asn-trans-${i}`);
+      if (ta) ta.disabled = true;
+      expEl.className = 'p-3.5 rounded-xl text-xs sm:text-sm bg-indigo-50 border border-indigo-200 text-indigo-900';
+      expEl.innerHTML = `<strong>參考譯文：</strong>${escapeHtml(it.ansText || '')}<br/><strong>訂正解析：</strong>${escapeHtml(it.exp)}`;
+    }
+    expEl.classList.remove('hidden');
+  });
+
+  const score = mcTotal > 0 ? Math.round((mcCorrect / mcTotal) * 100) : 100;
+  document.getElementById('asn-score-num').textContent = `${score} 分`;
+  document.getElementById('asn-score-detail').textContent = `選擇題答對 ${mcCorrect} / ${mcTotal} 題（翻譯題請參考下方譯文與解析自行訂正）`;
+  document.getElementById('asn-score-banner').classList.remove('hidden');
+  document.getElementById('btn-asn-submit').classList.add('hidden');
+
+  state.history.unshift({
+    date: new Date().toLocaleString('zh-TW', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    diff: `作業卷・${activeStudentAssignment.gradeLabel || ''}`,
+    qtype: activeStudentAssignment.modeLabel || '老師派發',
+    score: mcCorrect, total: mcTotal, acc: score
+  });
+  if (state.history.length > 30) state.history.pop();
+  saveState();
+  showToast(`自動對答完成！得分：${score} 分`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 document.getElementById('btn-t-generate').addEventListener('click', generateTeacherPaper);
-document.getElementById('btn-t-load-last').addEventListener('click', loadLastQuizToTeacher);
+document.getElementById('btn-t-preview-student').addEventListener('click', () => {
+  if (!currentGeneratedAssignment) { showToast('請先生成無答案作業卷'); return; }
+  openStudentAssignment(currentGeneratedAssignment);
+});
 document.getElementById('btn-t-copy').addEventListener('click', () => {
-  const ta = document.getElementById('t-preview');
-  ta.select();
+  const ta = document.getElementById('t-preview'); ta.select();
   try { document.execCommand('copy'); showToast('已複製到剪貼簿'); } catch (e) {}
 });
 document.getElementById('btn-t-download').addEventListener('click', () => {
   const txt = document.getElementById('t-preview').value;
-  if (!txt.trim()) { showToast('請先生成試卷內容'); return; }
+  if (!txt.trim()) { showToast('請先生成作業卷內容'); return; }
   const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `英文家教測驗卷與訂正_${new Date().toISOString().slice(0,10)}.txt`;
+  const a = document.createElement('a'); a.href = url; a.download = `MIR作業卷_${new Date().toISOString().slice(0,10)}.txt`;
   a.click(); URL.revokeObjectURL(url);
 });
 document.getElementById('btn-t-mailto').addEventListener('click', () => {
-  const email = document.getElementById('t-email').value.trim() || (state.user && state.user.email) || '';
+  const email = document.getElementById('t-email').value.trim();
   const body = document.getElementById('t-preview').value.trim();
-  if (!email) { showToast('請先登入或填寫收件人信箱'); return; }
-  if (!body) { showToast('請先生成試卷與訂正內容'); return; }
-  const rawSubject = `英文家教測驗卷與訂正詳解 (${new Date().toLocaleDateString('zh-TW')})`;
+  if (!email || email.endsWith('@line.local')) { showToast('請填入有效的學生真實 Email（非 LINE 虛擬帳號）'); return; }
+  if (!body) { showToast('請先生成無答案作業卷'); return; }
+  const rawSubject = `MIR英語家教全能教室・專屬練習卷（請線上作答自動對答）`;
   if (sb) {
     sendEmailViaSupabase(email, rawSubject, body)
-      .then(() => showToast(`已透過 Supabase Edge Function 寄送至 ${email}`))
-      .catch(ex => showToast(`寄送失敗：${ex.message || '請檢查 Edge Function 設定'}`));
+      .then(() => showToast(`已成功寄送無答案作業卷至 ${email}`))
+      .catch(ex => showToast(`寄送失敗：${ex.message || '請檢查寄信函式設定'}`));
     return;
   }
-  const subject = encodeURIComponent(rawSubject);
-  const mailBody = encodeURIComponent(body.slice(0, 1800));
-  window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${mailBody}`;
+  window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(rawSubject)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
   showToast(`已開啟信箱準備寄送至 ${email}`);
 });
+
+
+const saveNameBtn = document.getElementById('btn-save-display-name');
+if (saveNameBtn) {
+  saveNameBtn.addEventListener('click', () => {
+    const val = (document.getElementById('edit-display-name').value || '').trim();
+    if (!val) {
+      showToast('請輸入學生姓名');
+      return;
+    }
+    if (state.user) {
+      state.user.displayName = val;
+      state.user.name = val;
+      saveState();
+      showToast(`已更新學生姓名：${val}`);
+    }
+  });
+}
+
+// Save student contact email (for LINE users)
+const saveContactBtn = document.getElementById('btn-save-contact-email');
+if (saveContactBtn) {
+  saveContactBtn.addEventListener('click', () => {
+    const val = (document.getElementById('bind-contact-email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      showToast('請輸入有效的 Email 格式');
+      return;
+    }
+    if (state.user) {
+      state.user.contactEmail = val;
+      mergeProgressByEmail(val.toLowerCase());
+      saveState();
+      showToast(`已綁定並整合信箱進度：${val}`);
+    }
+  });
+}
+
+// Auto-open assignment link if ?assignment=... is present
+function checkAssignmentUrlParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('assignment');
+    if (!raw) return;
+    const obj = decodeAssignment(raw);
+    if (obj && Array.isArray(obj.items)) {
+      openStudentAssignment(obj);
+    }
+  } catch (e) {}
+}
 
 // ==================== STATS & MISTAKES MODULE ====================
 let statsChartInstance = null;
@@ -2008,6 +2400,53 @@ document.getElementById('btn-confirm-reset').addEventListener('click', () => {
   saveState(); document.getElementById('reset-modal').classList.add('hidden');
   renderStatsView(); renderLearnView(); showToast('已清除所有學習紀錄');
 });
+
+
+// ==================== TEACHER & STUDENT USAGE GUIDES ====================
+const GUIDE_HIDE_STUDENT_KEY = 'mir_hide_student_guide_v1';
+const GUIDE_HIDE_TEACHER_KEY = 'mir_hide_teacher_guide_v1';
+
+function isGuideHidden(role) {
+  try {
+    return localStorage.getItem(role === 'teacher' ? GUIDE_HIDE_TEACHER_KEY : GUIDE_HIDE_STUDENT_KEY) === '1';
+  } catch (e) { return false; }
+}
+function setGuideHidden(role, hidden) {
+  try {
+    localStorage.setItem(role === 'teacher' ? GUIDE_HIDE_TEACHER_KEY : GUIDE_HIDE_STUDENT_KEY, hidden ? '1' : '0');
+  } catch (e) {}
+}
+function openUsageGuide(force = false) {
+  if (!state.user) return;
+  const role = isTeacherUser() ? 'teacher' : 'student';
+  if (!force && isGuideHidden(role)) return;
+  const modalId = role === 'teacher' ? 'teacher-guide-modal' : 'student-guide-modal';
+  const chkId = role === 'teacher' ? 'chk-hide-teacher-guide' : 'chk-hide-student-guide';
+  const chk = document.getElementById(chkId);
+  if (chk) chk.checked = isGuideHidden(role);
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.remove('hidden');
+  if (window.lucide) window.lucide.createIcons();
+}
+function closeUsageGuide(role) {
+  const modalId = role === 'teacher' ? 'teacher-guide-modal' : 'student-guide-modal';
+  const chkId = role === 'teacher' ? 'chk-hide-teacher-guide' : 'chk-hide-student-guide';
+  const chk = document.getElementById(chkId);
+  if (chk) setGuideHidden(role, chk.checked);
+  const modal = document.getElementById(modalId);
+  if (modal) modal.classList.add('hidden');
+}
+
+const hdrGuideBtn = document.getElementById('btn-hdr-guide');
+if (hdrGuideBtn) hdrGuideBtn.addEventListener('click', () => openUsageGuide(true));
+const closeSG = document.getElementById('btn-close-student-guide');
+if (closeSG) closeSG.addEventListener('click', () => closeUsageGuide('student'));
+const xSG = document.getElementById('btn-student-guide-x');
+if (xSG) xSG.addEventListener('click', () => closeUsageGuide('student'));
+const closeTG = document.getElementById('btn-close-teacher-guide');
+if (closeTG) closeTG.addEventListener('click', () => closeUsageGuide('teacher'));
+const xTG = document.getElementById('btn-teacher-guide-x');
+if (xTG) xTG.addEventListener('click', () => closeUsageGuide('teacher'));
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
