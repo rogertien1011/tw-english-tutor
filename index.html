@@ -130,6 +130,21 @@
             <option value="10-12">高中 10–12 年級（全範圍）</option>
           </optgroup>
         </select>
+        <div class="flex items-center gap-1.5 pl-2 border-l border-indigo-200/80">
+          <span class="text-indigo-700 font-medium hidden sm:inline">朗讀：</span>
+          <select id="tts-gender-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="選擇朗讀者聲音">
+            <option value="female">👩 女聲</option>
+            <option value="male">👨 男聲</option>
+          </select>
+          <select id="tts-rate-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="調整朗讀語速">
+            <option value="0.6">0.6x 很慢</option>
+            <option value="0.75">0.75x 慢速</option>
+            <option value="0.9" selected>0.9x 適中</option>
+            <option value="1.0">1.0x 正常</option>
+            <option value="1.15">1.15x 偏快</option>
+            <option value="1.3">1.3x 快速</option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
@@ -1332,16 +1347,79 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
-function speakWord(wordStr, rate = 0.92) {
+// ==================== TTS VOICE PREFERENCES (男聲/女聲 + 語速) ====================
+const TTS_PREFS_KEY = 'mir_tts_prefs_v1';
+let ttsPrefs = { gender: 'female', rate: 0.9 };
+try {
+  const rawTts = localStorage.getItem(TTS_PREFS_KEY);
+  if (rawTts) {
+    const p = JSON.parse(rawTts);
+    if (p && (p.gender === 'male' || p.gender === 'female')) ttsPrefs.gender = p.gender;
+    if (p && Number(p.rate) >= 0.5 && Number(p.rate) <= 1.6) ttsPrefs.rate = Number(p.rate);
+  }
+} catch (e) {}
+
+function saveTtsPrefs() {
+  try { localStorage.setItem(TTS_PREFS_KEY, JSON.stringify(ttsPrefs)); } catch (e) {}
+}
+
+function pickEnglishVoice(gender) {
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang));
+    if (!enVoices.length) return { voice: null, pitchFallback: gender === 'male' ? 0.85 : 1.08 };
+    const malePat = /(david|mark|alex|daniel|fred|aaron|tom|guy|ryan|eric|jacob|andrew|brian|christopher|george|oliver|william|james|thomas|male)/i;
+    const femalePat = /(samantha|zira|victoria|karen|susan|tessa|ava|allison|joanna|aria|jenny|libby|natasha|sonia|emma|clara|female|google us english)/i;
+    const targetPat = gender === 'male' ? malePat : femalePat;
+    // Prefer en-US matching gender, then any en-* matching gender
+    const exact = enVoices.find(v => /en[-_]US/i.test(v.lang) && targetPat.test(v.name))
+      || enVoices.find(v => targetPat.test(v.name));
+    if (exact) return { voice: exact, pitchFallback: 1.0 };
+    // Fallback if device only has one voice gender
+    return { voice: enVoices.find(v => /en[-_]US/i.test(v.lang)) || enVoices[0], pitchFallback: gender === 'male' ? 0.82 : 1.12 };
+  } catch (e) {
+    return { voice: null, pitchFallback: gender === 'male' ? 0.85 : 1.08 };
+  }
+}
+
+function speakWord(wordStr, customRate = null) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const clean = wordStr.split('/')[0].replace(/\([^)]*\)/g, '').trim();
+    const clean = String(wordStr).split('/')[0].replace(/\([^)]*\)/g, '').trim();
     const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = 'en-US';
-    utter.rate = rate;
+    // Respect user's selected rate; if a slow-play button explicitly passes < 0.82, scale relative slightly slower
+    const baseRate = Number(ttsPrefs.rate) || 0.9;
+    utter.rate = (customRate !== null && customRate <= 0.82) ? Math.max(0.5, baseRate * 0.82) : baseRate;
+    const picked = pickEnglishVoice(ttsPrefs.gender);
+    if (picked.voice) utter.voice = picked.voice;
+    utter.pitch = picked.pitchFallback;
     window.speechSynthesis.speak(utter);
   } catch (e) {}
+}
+
+// Preload voices list on supported browsers
+try { if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) { window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } } catch (e) {}
+
+const ttsGenderSel = document.getElementById('tts-gender-select');
+const ttsRateSel = document.getElementById('tts-rate-select');
+if (ttsGenderSel) {
+  ttsGenderSel.value = ttsPrefs.gender;
+  ttsGenderSel.addEventListener('change', (e) => {
+    ttsPrefs.gender = e.target.value;
+    saveTtsPrefs();
+    speakWord(ttsPrefs.gender === 'male' ? 'Hello, I am your English tutor.' : 'Hello, I am your English tutor.');
+    showToast(`朗讀聲音已切換為：${ttsPrefs.gender === 'male' ? '👨 男聲' : '👩 女聲'}`);
+  });
+}
+if (ttsRateSel) {
+  ttsRateSel.value = String(ttsPrefs.rate);
+  ttsRateSel.addEventListener('change', (e) => {
+    ttsPrefs.rate = Number(e.target.value) || 0.9;
+    saveTtsPrefs();
+    showToast(`朗讀語速已調整為：${ttsPrefs.rate}x`);
+  });
 }
 
 
