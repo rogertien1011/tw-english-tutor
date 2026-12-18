@@ -939,7 +939,12 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">密碼（至少 6 碼）</label>
-          <input id="auth-password" type="password" minlength="6" required placeholder="請輸入 6 碼以上密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="relative">
+            <input id="auth-password" type="password" minlength="6" required placeholder="請輸入 6 碼以上密碼" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btn-toggle-pw" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg" title="顯示／隱藏密碼" aria-label="顯示或隱藏密碼">
+              <i id="icon-toggle-pw" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <p id="auth-error" class="hidden text-xs text-rose-600 font-medium"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">使用 Email 登入 / 註冊</button>
@@ -1238,14 +1243,96 @@ function speakWord(wordStr, rate = 0.92) {
 function syncAuthGate() {
   const modal = document.getElementById('auth-modal');
   const closeBtn = document.getElementById('btn-auth-close');
+  const formBox = document.getElementById('auth-form-container');
+  const loadBox = document.getElementById('auth-line-loading');
   if (!modal) return;
+  if (state.user) {
+    modal.classList.add('hidden');
+    if (closeBtn) closeBtn.classList.remove('hidden');
+    if (loadBox) loadBox.classList.add('hidden');
+    if (formBox) formBox.classList.remove('hidden');
+  } else {
+    modal.classList.remove('hidden');
+    if (closeBtn) closeBtn.classList.add('hidden');
+    if (new URLSearchParams(window.location.search).has('code')) {
+      if (formBox) formBox.classList.add('hidden');
+      if (loadBox) loadBox.classList.remove('hidden');
+    } else {
+      if (loadBox) loadBox.classList.add('hidden');
+      if (formBox) formBox.classList.remove('hidden');
+    }
+  }
+}
+
+async function handleLineOAuthCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (!code || !sb) return;
+
+  const formBox = document.getElementById('auth-form-container');
+  const loadBox = document.getElementById('auth-line-loading');
+  const modal = document.getElementById('auth-modal');
+  if (modal) modal.classList.remove('hidden');
+  if (formBox) formBox.classList.add('hidden');
+  if (loadBox) loadBox.classList.remove('hidden');
+
+  try {
+    const redirectUri = window.location.origin + window.location.pathname;
+    const { data, error } = await sb.functions.invoke('line-auth', {
+      body: { code, redirect_uri: redirectUri }
+    });
+    if (error || !data || !data.profile) throw (error || new Error('LINE 驗證失敗'));
+    const savedContact = (state.user && state.user.contactEmail) || '';
+    const savedCustomName = (state.user && state.user.displayName) || '';
+    state.user = {
+      email: (data.user && data.user.email) || `line_${data.profile.userId}@line.local`,
+      provider: 'line',
+      name: savedCustomName || data.profile.displayName || 'LINE 用戶',
+      displayName: savedCustomName || data.profile.displayName || 'LINE 用戶',
+      contactEmail: savedContact
+    };
+    const ck = getCanonicalEmail(state.user);
+    if (ck) mergeProgressByEmail(ck);
+    saveState();
+    window.history.replaceState({}, document.title, window.location.pathname);
+    syncAuthGate();
+    openUsageGuide(false);
+    showToast(`歡迎回來，${state.user.displayName || state.user.name}！`);
+  } catch (ex) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    if (loadBox) loadBox.classList.add('hidden');
+    if (formBox) formBox.classList.remove('hidden');
+    showToast(`LINE 登入失敗：${ex.message || '請稍後再試'}`);
+  }
+}
+
+function updateHeaderStats() {
+  const mEl = document.getElementById('hdr-mastered');
+  const sEl = document.getElementById('hdr-mistakes');
+  const qEl = document.getElementById('hdr-quizzes');
+  if (mEl) mEl.textContent = Object.keys(state.mastered).length.toLocaleString();
+  if (sEl) sEl.textContent = Object.keys(state.starred).length.toLocaleString();
+  if (qEl) qEl.textContent = state.history.length.toLocaleString();
+  const qm = document.getElementById('quiz-mistake-count-label');
+  if (qm) qm.textContent = `目前 ${Object.keys(state.starred).length} 字`;
+
+  const lbl = document.getElementById('hdr-user-label');
+  const curEmail = document.getElementById('auth-current-email');
+  const loggedBox = document.getElementById('auth-logged-in-actions');
+  const tEmail = document.getElementById('t-email');
+  const hOut = document.getElementById('btn-hdr-logout');
+  const hG = document.getElementById('btn-hdr-guide');
+  const tTab = document.getElementById('tab-teacher');
+  const btnMockEmail = document.getElementById('btn-mock-email');
+  const btnQuizEmail = document.getElementById('btn-send-this-result');
+
   if (state.user) {
     state.user.role = (resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher') ? 'teacher' : 'student';
     const isT = isTeacherUser();
     const isLineSynthetic = (state.user.email || '').endsWith('@line.local');
     const roleTag = isT ? '【老師】' : '';
     const shownName = (state.user.displayName || state.user.name || '').trim();
-    lbl.textContent = roleTag + (shownName ? shownName : state.user.email);
+    if (lbl) lbl.textContent = roleTag + (shownName ? shownName : state.user.email);
     const editNameIn = document.getElementById('edit-display-name');
     if (editNameIn && document.activeElement !== editNameIn) editNameIn.value = state.user.displayName || state.user.name || '';
     if (curEmail) {
@@ -1254,10 +1341,9 @@ function syncAuthGate() {
         : `${roleTag}${state.user.email || state.user.name}`;
     }
     if (loggedBox) loggedBox.classList.remove('hidden');
-    const hOut = document.getElementById('btn-hdr-logout'); if (hOut) hOut.classList.remove('hidden');
-    const hG = document.getElementById('btn-hdr-guide'); if (hG) hG.classList.remove('hidden');
+    if (hOut) hOut.classList.remove('hidden');
+    if (hG) hG.classList.remove('hidden');
 
-    // Toggle student email bind box for LINE synthetic accounts
     const bindBox = document.getElementById('student-email-bind-box');
     const bindInput = document.getElementById('bind-contact-email');
     const bindNote = document.getElementById('bind-email-note');
@@ -1271,23 +1357,18 @@ function syncAuthGate() {
       }
     }
 
-    // Teacher-only tab & buttons visibility
-    const tTab = document.getElementById('tab-teacher');
     if (tTab) tTab.classList.toggle('hidden', !isT);
-    const btnMockEmail = document.getElementById('btn-mock-email');
     if (btnMockEmail) btnMockEmail.classList.toggle('hidden', !isT);
-    const btnQuizEmail = document.getElementById('btn-send-this-result');
     if (btnQuizEmail) btnQuizEmail.classList.toggle('hidden', !isT);
-
-    // Pre-fill teacher recipient only when not a synthetic @line.local address
     if (tEmail && !tEmail.value && !isLineSynthetic) tEmail.value = state.user.email;
   } else {
-    lbl.textContent = '登入 / 註冊';
+    if (lbl) lbl.textContent = '登入 / 註冊';
     if (loggedBox) loggedBox.classList.add('hidden');
-    const hOut = document.getElementById('btn-hdr-logout'); if (hOut) hOut.classList.add('hidden');
-    const hG = document.getElementById('btn-hdr-guide'); if (hG) hG.classList.add('hidden');
-    const tTab = document.getElementById('tab-teacher');
+    if (hOut) hOut.classList.add('hidden');
+    if (hG) hG.classList.add('hidden');
     if (tTab) tTab.classList.add('hidden');
+    if (btnMockEmail) btnMockEmail.classList.add('hidden');
+    if (btnQuizEmail) btnQuizEmail.classList.add('hidden');
   }
 }
 
@@ -1296,6 +1377,22 @@ document.getElementById('btn-auth-open').addEventListener('click', () => {
   document.getElementById('auth-error').classList.add('hidden');
   document.getElementById('auth-modal').classList.remove('hidden');
 });
+
+const togglePwBtn = document.getElementById('btn-toggle-pw');
+if (togglePwBtn) {
+  togglePwBtn.addEventListener('click', () => {
+    const pwIn = document.getElementById('auth-password');
+    const icon = document.getElementById('icon-toggle-pw');
+    if (!pwIn) return;
+    const isHidden = pwIn.type === 'password';
+    pwIn.type = isHidden ? 'text' : 'password';
+    if (icon) {
+      icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+      if (window.lucide) window.lucide.createIcons();
+    }
+  });
+}
+
 document.getElementById('btn-auth-close').addEventListener('click', () => {
   if (state.user) document.getElementById('auth-modal').classList.add('hidden');
 });
@@ -1325,7 +1422,12 @@ document.getElementById('auth-email-form').addEventListener('submit', (e) => {
       openUsageGuide(false);
       showToast(`已透過 Supabase 登入：${email}`);
     }).catch(ex => {
-      err.textContent = ex.message || '登入失敗，請檢查帳密';
+      const msg = (ex && ex.message) || '';
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        err.textContent = '此信箱尚未完成驗證。請先到信箱點擊驗證連結，或在 Supabase 關閉 Confirm email 設定。';
+      } else {
+        err.textContent = msg || '登入失敗，請檢查帳密';
+      }
       err.classList.remove('hidden');
     });
     return;
