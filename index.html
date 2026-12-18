@@ -907,8 +907,8 @@
   </main>
 
   <!-- Auth Modal (Email + 6+ char password OR LINE Login) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-900/95 via-slate-900/95 to-violet-900/95 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+  <div id="auth-modal" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-900/95 via-slate-900/95 to-violet-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto my-auto">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
@@ -1250,7 +1250,7 @@ function syncAuthGate() {
     modal.classList.add('hidden');
     if (closeBtn) closeBtn.classList.remove('hidden');
     if (loadBox) loadBox.classList.add('hidden');
-    if (formBox) formBox.classList.remove('hidden');
+    if (formBox) formBox.classList.add('hidden');
   } else {
     modal.classList.remove('hidden');
     if (closeBtn) closeBtn.classList.add('hidden');
@@ -1375,6 +1375,21 @@ function updateHeaderStats() {
 // ==================== AUTH MODAL ====================
 document.getElementById('btn-auth-open').addEventListener('click', () => {
   document.getElementById('auth-error').classList.add('hidden');
+  const formBox = document.getElementById('auth-form-container');
+  const loadBox = document.getElementById('auth-line-loading');
+  const loggedBox = document.getElementById('auth-logged-in-actions');
+  const closeBtn = document.getElementById('btn-auth-close');
+  if (state.user) {
+    if (formBox) formBox.classList.add('hidden');
+    if (loadBox) loadBox.classList.add('hidden');
+    if (loggedBox) loggedBox.classList.remove('hidden');
+    if (closeBtn) closeBtn.classList.remove('hidden');
+  } else {
+    if (formBox) formBox.classList.remove('hidden');
+    if (loadBox) loadBox.classList.add('hidden');
+    if (loggedBox) loggedBox.classList.add('hidden');
+    if (closeBtn) closeBtn.classList.add('hidden');
+  }
   document.getElementById('auth-modal').classList.remove('hidden');
 });
 
