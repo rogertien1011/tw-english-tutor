@@ -1878,7 +1878,7 @@ function renderGrammarAndPatterns() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${item.gept}</span>
             <span class="text-xs font-semibold text-slate-500">${escapeHtml(item.topic)}</span>
           </div>
-          <button type="button" onclick="speakWord('${escapeAttr(item.q.replace('____', item.opts[item.ans]))}')" class="text-xs text-slate-500 hover:text-indigo-600">🔊 朗讀完整句</button>
+          <button id="gram-spk-${item.id}" type="button" onclick="speakWord('${escapeAttr(item.q.replace(/____/g, ' blank '))}')" class="text-xs text-slate-500 hover:text-indigo-600 font-medium">🔊 朗讀題目</button>
         </div>
         <p class="font-bold text-slate-900 text-base">${idx + 1}. ${escapeHtml(item.q)}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1938,7 +1938,10 @@ window.checkGrammar = function(id, chosen) {
   const exp = document.getElementById(`gram-exp-${id}`);
   const ok = chosen === item.ans;
   exp.className = `p-3.5 rounded-xl text-xs sm:text-sm ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
-  exp.innerHTML = `<strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'}</strong> 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}<br/>訂正解釋：${escapeHtml(item.exp)}`;
+  const fullGramSentence = item.q.replace('____', item.opts[item.ans]);
+  const topSpk = document.getElementById(`gram-spk-${id}`);
+  if (topSpk) { topSpk.textContent = '🔊 朗讀完整句'; topSpk.setAttribute('onclick', `speakWord('${escapeAttr(fullGramSentence)}')`); }
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'} 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullGramSentence)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-indigo-700">🔊 朗讀完整正確句</button></div><div class="mt-1">訂正解釋：${escapeHtml(item.exp)}</div>`;
 };
 
 window.checkPattern = function(id, chosen) {
@@ -1952,7 +1955,8 @@ window.checkPattern = function(id, chosen) {
   const exp = document.getElementById(`pat-exp-${id}`);
   const ok = chosen === item.ans;
   exp.className = `p-3 rounded-xl text-xs ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
-  exp.innerHTML = `<strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong> — ${escapeHtml(item.exp)}`;
+  const fullPatSentence = item.q.replace('____', item.opts[item.ans]);
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullPatSentence)}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-indigo-700">🔊 朗讀完整句</button></div><div class="mt-1">${escapeHtml(item.exp)}</div>`;
 };
 
 document.getElementById('subtab-gram-quiz').addEventListener('click', () => {
@@ -1986,7 +1990,7 @@ function renderTranslation() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${t.gept}</span>
             <span class="text-xs font-bold text-slate-500">${t.dir}</span>
           </div>
-          <button type="button" onclick="speakWord('${escapeAttr(t.ans)}')" class="text-xs text-indigo-600 font-semibold">🔊 朗讀參考答案</button>
+          <span class="text-[11px] text-slate-400">作答後可聽參考譯文朗讀</span>
         </div>
         <p class="font-bold text-slate-900 text-base">${i + 1}. ${escapeHtml(t.prompt)}</p>
         <p class="text-xs text-slate-500">關鍵提示：${escapeHtml(t.hint)}</p>
@@ -1995,7 +1999,10 @@ function renderTranslation() {
           <button type="button" onclick="revealTrans('${t.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">對答案與訂正解析</button>
         </div>
         <div id="trans-ans-${t.id}" class="hidden p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm space-y-1">
-          <p class="font-bold text-indigo-900">參考譯文：${escapeHtml(t.ans)}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-bold text-indigo-900">參考譯文：${escapeHtml(t.ans)}</p>
+            <button type="button" onclick="speakWord('${escapeAttr(t.ans)}')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 shrink-0">🔊 朗讀參考答案</button>
+          </div>
           <p class="text-xs text-indigo-800">訂正解析：${escapeHtml(t.exp)}</p>
         </div>
       </div>
@@ -2200,11 +2207,14 @@ function renderQuestion() {
   const pSub = document.getElementById('q-prompt-sub'), pMain = document.getElementById('q-prompt-main'), pHint = document.getElementById('q-prompt-hint');
   const optBox = document.getElementById('q-options'), spellBox = document.getElementById('q-spell-box'), spellIn = document.getElementById('q-spell-input');
 
+  const qSpkBtn = document.getElementById('q-speak-btn');
+  if (qSpkBtn) qSpkBtn.classList.remove('hidden');
   if (quizConfig.qtype === 'en2zh') {
     pSub.textContent = '請選出正確中文釋義'; pMain.textContent = q.target.w; pHint.textContent = `詞性：${q.target.pos}`;
     optBox.classList.remove('hidden'); spellBox.classList.add('hidden');
     optBox.innerHTML = q.choices.map((c, i) => `<button type="button" class="q-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 font-medium flex items-center gap-3" data-id="${c.id}"><span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span>${escapeHtml(c.zh)}</span></button>`).join('');
   } else if (quizConfig.qtype === 'zh2en') {
+    const qSpk = document.getElementById('q-speak-btn'); if (qSpk) qSpk.classList.add('hidden');
     pSub.textContent = '請選出正確英文單字'; pMain.textContent = q.target.zh; pHint.textContent = `詞性：${q.target.pos}`;
     optBox.classList.remove('hidden'); spellBox.classList.add('hidden');
     optBox.innerHTML = q.choices.map((c, i) => `<button type="button" class="q-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 font-semibold flex items-center gap-3" data-id="${c.id}"><span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span>${escapeHtml(c.w)} <span class="text-xs font-normal text-slate-400">(${escapeHtml(c.pos)})</span></span></button>`).join('');
@@ -2214,6 +2224,7 @@ function renderQuestion() {
     optBox.innerHTML = q.choices.map((c, i) => `<button type="button" class="q-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 font-medium flex items-center gap-3" data-id="${c.id}"><span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span><strong>${escapeHtml(c.w)}</strong> — ${escapeHtml(c.zh)}</span></button>`).join('');
     speakWord(q.target.w);
   } else {
+    const qSpk = document.getElementById('q-speak-btn'); if (qSpk) qSpk.classList.add('hidden');
     const base = getAcceptedSpellings(q.target.w)[0] || q.target.w;
     pSub.textContent = '拼字測驗：請拼出對應英文單字'; pMain.textContent = q.target.zh; pHint.textContent = `詞性：${q.target.pos} ｜ 提示：${base[0]}___（共 ${base.length} 字母）`;
     optBox.classList.add('hidden'); spellBox.classList.remove('hidden');
@@ -2239,6 +2250,7 @@ document.getElementById('q-spell-form').addEventListener('submit', e => {
 });
 function finalizeQuestion(ok, target) {
   quizSession.answered = true;
+  const qSpkAfter = document.getElementById('q-speak-btn'); if (qSpkAfter) qSpkAfter.classList.remove('hidden');
   quizSession.questions[quizSession.current].userOk = ok;
   if (ok) { quizSession.score++; document.getElementById('q-score-live').textContent = quizSession.score; }
   else { quizSession.wrongItems.push(target); state.starred[target.id] = true; saveState(); }
