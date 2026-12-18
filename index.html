@@ -688,7 +688,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed" id="mock-desc-box">
-          模擬試卷將自動涵蓋選擇題（詞彙／文法／綜合克漏字）、正式閱讀題組與語音聽力題，交卷後立即批改並列出每題詳細訂正解釋，亦可一鍵寄送到信箱。
+          正式模擬考採<strong>「單字詞彙 25%・文法句型 25%・閱讀測驗 25%・聽力測驗 25%」均衡配題</strong>，交卷後立即顯示四大題型個別正確率與每題詳細訂正解析，全面檢視英文實力。
         </div>
 
         <button id="btn-start-mock" type="button" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm transition-colors flex items-center justify-center gap-2">
@@ -3374,37 +3374,101 @@ document.getElementById('mock-scope-select').addEventListener('change', e => { m
 document.getElementById('mock-count-select').addEventListener('change', e => { mockConfig.count = Number(e.target.value); });
 
 function buildMockQuestions(mtype, scope, count) {
-  let pool = MOCK_BANK.filter(x => x.exam === mtype && (scope === 'all' || x.scope === scope));
-  if (pool.length < count) {
-    // Supplement with official vocab-based formal exam items from matching CEEC level
-    let vPool = VOCAB.filter(v => {
-      if (mtype === 'CAP') return scope === 'basic' ? v.lvl <= 2 : (v.lvl === 2 || v.lvl === 3);
-      if (mtype === 'GSAT') return scope === 'basic' ? (v.lvl === 3 || v.lvl === 4) : (v.lvl === 4 || v.lvl === 5);
-      if (mtype === 'AST') return v.lvl === 6 || (v.lvl === 5 && v.w.length >= 7);
-      if (scope === '初級') return v.lvl <= 2;
-      if (scope === '中級') return v.lvl === 3 || v.lvl === 4;
-      if (scope === '中高級') return v.lvl === 5;
-      if (scope === '高級') return v.lvl === 6;
-      return true;
-    });
-    const needed = count - pool.length;
-    const picked = pickNonRepeating(vPool, needed, 'mock_v_' + mtype + '_' + scope);
-    picked.forEach((v, idx) => {
-      const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && Math.abs(x.lvl - v.lvl) <= 1), 3);
-      const choices = sampleArray([v, ...dist], 4);
-      pool.push({
-        id: `mv_${idx}_${v.id}`,
-        exam: mtype,
-        scope,
-        section: `${MOCK_TYPE_LABELS[mtype]}・詞彙題 (Level ${v.lvl})`,
-        q: `請選出最符合「${v.w}」(${v.pos}) 的中文釋義：`,
-        opts: choices.map(c => c.zh),
-        ans: choices.findIndex(c => c.id === v.id),
-        exp: `正式參考詞彙 [Level ${v.lvl}]：${v.w} (${v.pos}) 意為「${v.zh}」。`
-      });
-    });
+  // Map exam type & scope -> matching grade/GEPT filter
+  const gradeMatch = (g) => {
+    if (mtype === 'CAP') return scope === 'basic' ? (g === '1-6' || g === '7-9') : g === '7-9';
+    if (mtype === 'GSAT') return g === '10-12';
+    if (mtype === 'AST') return g === '10-12';
+    if (scope === '初級') return g === '1-6' || g === '7-9';
+    if (scope === '中級') return g === '7-9' || g === '10-12';
+    if (scope === '中高級' || scope === '高級') return g === '10-12';
+    return true;
+  };
+  const geptMatch = (gp) => {
+    if (mtype === 'CAP') return scope === 'basic' ? (gp === '初級') : (gp === '初級' || gp === '中級');
+    if (mtype === 'GSAT') return scope === 'basic' ? (gp === '中級') : (gp === '中級' || gp === '中高級');
+    if (mtype === 'AST') return (gp === '中高級' || gp === '高級');
+    if (scope !== 'all') return gp === scope;
+    return true;
+  };
+
+  // Equal 4-pillar distribution: 單字 / 文法句型 / 閱讀 / 聽力
+  const baseQ = Math.floor(count / 4);
+  const rem = count % 4;
+  const quotas = {
+    vocab: baseQ + (rem >= 1 ? 1 : 0),
+    grammar: baseQ + (rem >= 2 ? 1 : 0),
+    reading: baseQ + (rem >= 3 ? 1 : 0),
+    listening: baseQ
+  };
+  // For count === 5 ensure at least 1 of every pillar (e.g. 2 vocab/gram? -> 2 grammar, 1 vocab, 1 reading, 1 listening)
+  if (count === 5) { quotas.grammar = 2; quotas.vocab = 1; quotas.reading = 1; quotas.listening = 1; }
+
+  // 1. Vocabulary Pool (MOCK_BANK matching exam/scope)
+  let vPool = MOCK_BANK.filter(x => x.exam === mtype && (scope === 'all' || x.scope === scope) && !x.passage && !x.script);
+  if (vPool.length < quotas.vocab) vPool = MOCK_BANK.filter(x => x.exam === mtype && !x.passage && !x.script);
+  const pickedVocab = pickNonRepeating(vPool, quotas.vocab, `mock_v_${mtype}_${scope}`).map(x => ({
+    ...x,
+    pillar: '單字詞彙',
+    section: `單字詞彙・${x.section || MOCK_TYPE_LABELS[mtype]}`
+  }));
+
+  // 2. Grammar & Sentence Structure Pool (PRIORITIZE curated grammar/tense/clause/passive/conditional items!)
+  const realGrammar = GRAMMAR_BANK.filter(g => !String(g.id).startsWith('g1k_'));
+  const realPatterns = PATTERN_BANK.filter(p => !String(p.id).startsWith('p1k_'));
+  let gPool = [
+    ...realGrammar.filter(g => gradeMatch(g.grade) && geptMatch(g.gept)),
+    ...realPatterns.filter(p => gradeMatch(p.grade) && geptMatch(p.gept)).map(p => ({ id: p.id, topic: p.title, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp }))
+  ];
+  if (gPool.length < quotas.grammar) {
+    gPool = [...realGrammar.filter(g => gradeMatch(g.grade)), ...realPatterns.filter(p => gradeMatch(p.grade)).map(p => ({ id: p.id, topic: p.title, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp }))];
   }
-  return pickNonRepeating(pool, count, 'mock_' + mtype + '_' + scope);
+  if (gPool.length < quotas.grammar) gPool = realGrammar;
+  const pickedGrammar = pickNonRepeating(gPool, quotas.grammar, `mock_g_${mtype}_${scope}`).map(g => ({
+    id: `mg_bal_${g.id}`,
+    pillar: '文法句型',
+    section: `文法句型・${g.topic || '文法結構'}`,
+    q: g.q,
+    opts: g.opts,
+    ans: g.ans,
+    exp: g.exp
+  }));
+
+  // 3. Reading Comprehension Pool
+  let rPool = READING_BANK.filter(r => gradeMatch(r.grade) && geptMatch(r.gept));
+  if (rPool.length < quotas.reading) rPool = READING_BANK.filter(r => gradeMatch(r.grade));
+  if (rPool.length < quotas.reading) rPool = READING_BANK;
+  const pickedReading = pickNonRepeating(rPool, quotas.reading, `mock_r_${mtype}_${scope}`).map(r => {
+    const rq = (r.questions && r.questions[0]) || { q: '', opts: [], ans: 0, exp: '' };
+    return {
+      id: `mr_bal_${r.id}`,
+      pillar: '閱讀測驗',
+      section: `閱讀測驗・${r.title}`,
+      passage: r.passage,
+      q: rq.q,
+      opts: rq.opts,
+      ans: rq.ans,
+      exp: rq.exp
+    };
+  });
+
+  // 4. Listening Comprehension Pool
+  let lPool = LISTENING_BANK.filter(l => gradeMatch(l.grade) && geptMatch(l.gept));
+  if (lPool.length < quotas.listening) lPool = LISTENING_BANK.filter(l => gradeMatch(l.grade));
+  if (lPool.length < quotas.listening) lPool = LISTENING_BANK;
+  const pickedListening = pickNonRepeating(lPool, quotas.listening, `mock_l_${mtype}_${scope}`).map(l => ({
+    id: `ml_bal_${l.id}`,
+    pillar: '聽力測驗',
+    section: `聽力測驗・${l.title}`,
+    script: l.script,
+    q: l.q,
+    opts: l.opts,
+    ans: l.ans,
+    exp: l.exp
+  }));
+
+  // Keep grouped in realistic formal exam order: 單字 -> 文法句型 -> 閱讀 -> 聽力
+  return [...pickedVocab, ...pickedGrammar, ...pickedReading, ...pickedListening];
 }
 
 document.getElementById('btn-start-mock').addEventListener('click', () => {
@@ -3500,7 +3564,15 @@ document.getElementById('btn-submit-mock').addEventListener('click', () => {
     ].join('\n'))
   ].join('\n');
 
-  document.getElementById('mock-res-subtitle').textContent = `${MOCK_TYPE_LABELS[mockConfig.mtype]}・範圍：${mockConfig.scope}`;
+  const pillarStats = {};
+  details.forEach(d => {
+    const k = d.pillar || '綜合';
+    if (!pillarStats[k]) pillarStats[k] = { ok: 0, tot: 0 };
+    pillarStats[k].tot++;
+    if (d.ok) pillarStats[k].ok++;
+  });
+  const breakdownText = Object.entries(pillarStats).map(([k, v]) => `${k} ${v.ok}/${v.tot}`).join(' ｜ ');
+  document.getElementById('mock-res-subtitle').textContent = `${MOCK_TYPE_LABELS[mockConfig.mtype]}・${breakdownText}`;
   document.getElementById('mock-res-score').textContent = `${score100}`;
   document.getElementById('mock-res-correct').textContent = `${correct} / ${total}`;
   document.getElementById('mock-res-time').textContent = timeStr;
