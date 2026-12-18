@@ -2268,12 +2268,60 @@ function sampleArray(arr, n) {
   for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
   return c.slice(0, n);
 }
+
+// ==================== PER-STUDENT ANTI-REPETITION ENGINE ====================
+function getSeenStorageKey() {
+  const userId = getCanonicalEmail(state.user) || (state.user && state.user.email) || 'guest';
+  return 'mir_seen_items_v1_' + userId.toLowerCase();
+}
+function loadSeenMap() {
+  try {
+    const raw = localStorage.getItem(getSeenStorageKey());
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') return p;
+    }
+  } catch (e) {}
+  return {};
+}
+function saveSeenMap(map) {
+  try { localStorage.setItem(getSeenStorageKey(), JSON.stringify(map)); } catch (e) {}
+}
+function pickNonRepeating(pool, n, categoryKey = 'default') {
+  if (!pool || !pool.length) return [];
+  const count = Math.min(n, pool.length);
+  const seenMap = loadSeenMap();
+  const seenSet = new Set(Array.isArray(seenMap[categoryKey]) ? seenMap[categoryKey] : []);
+
+  const unseen = pool.filter(it => !seenSet.has(it.id));
+  let picked = [];
+  if (unseen.length >= count) {
+    picked = sampleArray(unseen, count);
+  } else {
+    // Take all remaining unseen items first, then reset cycle for the rest
+    picked = sampleArray(unseen, unseen.length);
+    const pickedIds = new Set(picked.map(x => x.id));
+    const remainingPool = pool.filter(it => !pickedIds.has(it.id));
+    const extra = sampleArray(remainingPool, count - picked.length);
+    picked = [...picked, ...extra];
+    // Reset seen history for this category to start fresh with newly picked items
+    seenSet.clear();
+    if (unseen.length === 0) {
+      try { showToast('此範圍題目已全部練習過一輪，已自動重新洗牌出題！'); } catch (e) {}
+    }
+  }
+  picked.forEach(it => seenSet.add(it.id));
+  seenMap[categoryKey] = Array.from(seenSet);
+  saveSeenMap(seenMap);
+  return picked;
+}
+
 function startQuiz(customPool = null) {
   const qGradeSel = document.getElementById('quiz-grade-select');
   const qGradeVal = qGradeSel ? qGradeSel.value : 'all';
   const pool = customPool || (qGradeVal !== 'all' ? getVocabForGrade(qGradeVal) : getPoolByDiff(quizConfig.diff));
   if (!pool.length) { showToast('此範圍目前沒有單字'); return; }
-  const selected = sampleArray(pool, Math.min(quizConfig.count, pool.length));
+  const selected = customPool ? sampleArray(pool, Math.min(quizConfig.count, pool.length)) : pickNonRepeating(pool, quizConfig.count, 'quiz_' + (qGradeVal !== 'all' ? qGradeVal : quizConfig.diff));
   quizSession.questions = selected.map(target => {
     let sameLvlSamePos = VOCAB.filter(v => v.id !== target.id && v.lvl === target.lvl && v.pos === target.pos);
     if (sameLvlSamePos.length < 6) sameLvlSamePos = VOCAB.filter(v => v.id !== target.id && v.lvl === target.lvl);
@@ -2521,7 +2569,7 @@ function generateTeacherPaper() {
   if (cGram > 0) {
     let gPool = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!gPool.length) gPool = GRAMMAR_BANK;
-    sampleArray(gPool, Math.min(cGram, gPool.length)).forEach(g => {
+    pickNonRepeating(gPool, Math.min(cGram, gPool.length), 'asn_g_' + grade).forEach(g => {
       items.push({ kind: 'mc', section: `文法選擇・${g.topic}`, q: g.q, opts: g.opts, ans: g.ans, exp: g.exp });
     });
   }
@@ -2529,7 +2577,7 @@ function generateTeacherPaper() {
   if (cPat > 0) {
     let pPool = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!pPool.length) pPool = PATTERN_BANK;
-    sampleArray(pPool, Math.min(cPat, pPool.length)).forEach(p => {
+    pickNonRepeating(pPool, Math.min(cPat, pPool.length), 'asn_p_' + grade).forEach(p => {
       items.push({ kind: 'mc', section: `句型練習・${p.title}`, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp });
     });
   }
@@ -2537,7 +2585,7 @@ function generateTeacherPaper() {
   if (cTrans > 0) {
     let tPool = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!tPool.length) tPool = TRANSLATION_BANK;
-    sampleArray(tPool, Math.min(cTrans, tPool.length)).forEach(t => {
+    pickNonRepeating(tPool, Math.min(cTrans, tPool.length), 'asn_t_' + grade).forEach(t => {
       items.push({ kind: 'trans', section: `翻譯練習 (${t.dir})`, q: t.prompt, hint: t.hint, ansText: t.ans, exp: t.exp });
     });
   }
@@ -2782,6 +2830,7 @@ document.getElementById('btn-open-reset').addEventListener('click', () => docume
 document.getElementById('btn-cancel-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
 document.getElementById('btn-confirm-reset').addEventListener('click', () => {
   state.mastered = {}; state.starred = {}; state.history = []; state.lastQuizDetail = null;
+  try { localStorage.removeItem(getSeenStorageKey()); } catch (e) {}
   saveState(); document.getElementById('reset-modal').classList.add('hidden');
   renderStatsView(); renderLearnView(); showToast('已清除所有學習紀錄');
 });
@@ -3076,7 +3125,7 @@ function buildMockQuestions(mtype, scope, count) {
       return true;
     });
     const needed = count - pool.length;
-    const picked = sampleArray(vPool, needed);
+    const picked = pickNonRepeating(vPool, needed, 'mock_v_' + mtype + '_' + scope);
     picked.forEach((v, idx) => {
       const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && Math.abs(x.lvl - v.lvl) <= 1), 3);
       const choices = sampleArray([v, ...dist], 4);
@@ -3092,7 +3141,7 @@ function buildMockQuestions(mtype, scope, count) {
       });
     });
   }
-  return sampleArray(pool, count);
+  return pickNonRepeating(pool, count, 'mock_' + mtype + '_' + scope);
 }
 
 document.getElementById('btn-start-mock').addEventListener('click', () => {
