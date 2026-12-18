@@ -567,12 +567,18 @@
               <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shrink-0">送出答案</button>
             </form>
           </div>
-          <div id="q-feedback" class="hidden p-4 rounded-2xl border text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p id="q-fb-title" class="font-bold text-base"></p>
-              <p id="q-fb-detail" class="text-slate-700 mt-0.5"></p>
+          <div id="q-feedback" class="hidden p-4 rounded-2xl border text-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p id="q-fb-title" class="font-bold text-base"></p>
+                <p id="q-fb-detail" class="text-slate-700 mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-retry-question" type="button" class="hidden px-4 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm">🔄 重新作答</button>
+                <button id="btn-next-question" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">下一題 →</button>
+              </div>
             </div>
-            <button id="btn-next-question" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shrink-0">下一題 →</button>
+            <div id="q-fb-all-opts" class="hidden pt-2 border-t border-slate-200/70 space-y-1.5 text-xs"></div>
           </div>
         </div>
       </div>
@@ -1672,23 +1678,27 @@ function matchesStageGrade(itemStage, selectedGrade) {
 
 function getVocabForGrade(selectedGrade) {
   if (!selectedGrade || selectedGrade === 'all') return VOCAB;
-  if (selectedGrade === '1-6') return VOCAB.filter(v => v.lvl === 1);
-  if (selectedGrade === '7-9') return VOCAB.filter(v => v.lvl <= 2);
-  if (selectedGrade === '10-12') return VOCAB.filter(v => v.lvl >= 3);
   const l1 = VOCAB.filter(v => v.lvl === 1);
   const l2 = VOCAB.filter(v => v.lvl === 2);
-  if (selectedGrade === 'g1') return l1.filter(v => v.w.length <= 4).slice(0, 150);
-  if (selectedGrade === 'g2') return l1.filter(v => v.w.length <= 5).slice(0, 280);
-  if (selectedGrade === 'g3') return l1.slice(0, 400);
-  if (selectedGrade === 'g4') return l1.slice(0, 650);
+  const l3 = VOCAB.filter(v => v.lvl === 3);
+  const l4 = VOCAB.filter(v => v.lvl === 4);
+  const l5 = VOCAB.filter(v => v.lvl === 5);
+  const l6 = VOCAB.filter(v => v.lvl === 6);
+  if (selectedGrade === '1-6') return l1;
+  if (selectedGrade === '7-9') return l2;
+  if (selectedGrade === '10-12') return [...l4, ...l5, ...l6];
+  if (selectedGrade === 'g1') return l1.filter(v => v.w.length <= 4).slice(0, 120);
+  if (selectedGrade === 'g2') return l1.filter(v => v.w.length <= 5).slice(0, 260);
+  if (selectedGrade === 'g3') return l1.slice(0, 420);
+  if (selectedGrade === 'g4') return l1.slice(0, 700);
   if (selectedGrade === 'g5') return l1;
-  if (selectedGrade === 'g6') return [...l1, ...l2.slice(0, 300)];
-  if (selectedGrade === 'g7') return l2.slice(0, 480);
+  if (selectedGrade === 'g6') return [...l1.slice(400), ...l2.slice(0, 260)];
+  if (selectedGrade === 'g7') return l2.slice(0, 500);
   if (selectedGrade === 'g8') return l2;
-  if (selectedGrade === 'g9') return VOCAB.filter(v => v.lvl === 2 || (v.lvl === 3 && v.id % 2 === 0));
-  if (selectedGrade === 'g10') return VOCAB.filter(v => v.lvl === 3);
-  if (selectedGrade === 'g11') return VOCAB.filter(v => v.lvl === 4);
-  if (selectedGrade === 'g12') return VOCAB.filter(v => v.lvl >= 5);
+  if (selectedGrade === 'g9') return [...l2.slice(450), ...l3.slice(0, 500)];
+  if (selectedGrade === 'g10') return [...l3, ...l4.slice(0, 350)];
+  if (selectedGrade === 'g11') return [...l4, ...l5.slice(0, 450)];
+  if (selectedGrade === 'g12') return [...l5, ...l6];
   return VOCAB;
 }
 
@@ -1941,7 +1951,25 @@ window.checkGrammar = function(id, chosen) {
   const fullGramSentence = item.q.replace('____', item.opts[item.ans]);
   const topSpk = document.getElementById(`gram-spk-${id}`);
   if (topSpk) { topSpk.textContent = '🔊 朗讀完整句'; topSpk.setAttribute('onclick', `speakWord('${escapeAttr(fullGramSentence)}')`); }
-  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'} 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullGramSentence)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-indigo-700">🔊 朗讀完整正確句</button></div><div class="mt-1">訂正解釋：${escapeHtml(item.exp)}</div>`;
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'} 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullGramSentence)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-indigo-700">🔊 朗讀完整正確句</button></div><div class="mt-1">訂正解釋：${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryGrammar('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
+};
+
+
+window.retryGrammar = function(id) {
+  document.querySelectorAll(`.gram-opt-${id}`).forEach(b => {
+    b.disabled = false;
+    b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+  });
+  const exp = document.getElementById(`gram-exp-${id}`);
+  if (exp) exp.className = 'hidden p-3.5 rounded-xl text-xs sm:text-sm';
+};
+window.retryPattern = function(id) {
+  document.querySelectorAll(`.pat-opt-${id}`).forEach(b => {
+    b.disabled = false;
+    b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+  });
+  const exp = document.getElementById(`pat-exp-${id}`);
+  if (exp) exp.className = 'hidden p-3 rounded-xl text-xs';
 };
 
 window.checkPattern = function(id, chosen) {
@@ -1956,7 +1984,7 @@ window.checkPattern = function(id, chosen) {
   const ok = chosen === item.ans;
   exp.className = `p-3 rounded-xl text-xs ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
   const fullPatSentence = item.q.replace('____', item.opts[item.ans]);
-  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullPatSentence)}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-indigo-700">🔊 朗讀完整句</button></div><div class="mt-1">${escapeHtml(item.exp)}</div>`;
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullPatSentence)}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-indigo-700">🔊 朗讀完整句</button></div><div class="mt-1">${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryPattern('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
 };
 
 document.getElementById('subtab-gram-quiz').addEventListener('click', () => {
@@ -2169,7 +2197,9 @@ function startQuiz(customPool = null) {
   if (!pool.length) { showToast('此範圍目前沒有單字'); return; }
   const selected = sampleArray(pool, Math.min(quizConfig.count, pool.length));
   quizSession.questions = selected.map(target => {
-    const distractors = sampleArray(VOCAB.filter(v => v.id !== target.id && Math.abs(v.lvl - target.lvl) <= 1), 3);
+    let sameLvlSamePos = VOCAB.filter(v => v.id !== target.id && v.lvl === target.lvl && v.pos === target.pos);
+    if (sameLvlSamePos.length < 6) sameLvlSamePos = VOCAB.filter(v => v.id !== target.id && v.lvl === target.lvl);
+    const distractors = sampleArray(sameLvlSamePos, 3);
     return { target, choices: sampleArray([target, ...distractors], 4), userOk: null };
   });
   quizSession.current = 0; quizSession.score = 0; quizSession.wrongItems = []; quizSession.answered = false; quizSession.startTime = Date.now();
@@ -2240,27 +2270,72 @@ document.getElementById('q-options').addEventListener('click', e => {
     if (bid === q.target.id) b.classList.add('border-emerald-500', 'bg-emerald-50');
     else if (bid === chosenId && !ok) b.classList.add('border-rose-500', 'bg-rose-50');
   });
-  finalizeQuestion(ok, q.target);
+  finalizeQuestion(ok, q.target, !!q.isRetrying);
 });
 document.getElementById('q-spell-form').addEventListener('submit', e => {
   e.preventDefault(); if (quizSession.answered) return;
   const inp = document.getElementById('q-spell-input'), val = inp.value.trim().toLowerCase(); if (!val) return;
   inp.disabled = true; const q = quizSession.questions[quizSession.current];
-  finalizeQuestion(getAcceptedSpellings(q.target.w).includes(val), q.target);
+  finalizeQuestion(getAcceptedSpellings(q.target.w).includes(val), q.target, !!q.isRetrying);
 });
-function finalizeQuestion(ok, target) {
+function finalizeQuestion(ok, target, isRetry = false) {
   quizSession.answered = true;
+  const q = quizSession.questions[quizSession.current];
   const qSpkAfter = document.getElementById('q-speak-btn'); if (qSpkAfter) qSpkAfter.classList.remove('hidden');
-  quizSession.questions[quizSession.current].userOk = ok;
-  if (ok) { quizSession.score++; document.getElementById('q-score-live').textContent = quizSession.score; }
-  else { quizSession.wrongItems.push(target); state.starred[target.id] = true; saveState(); }
-  const fb = document.getElementById('q-feedback'), ft = document.getElementById('q-fb-title'), fd = document.getElementById('q-fb-detail');
-  fb.className = `p-4 rounded-2xl border text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
-  ft.textContent = ok ? '✓ 答對了！' : '✗ 答錯了（已收錄至錯題本）';
+
+  if (!isRetry) {
+    q.userOk = ok;
+    if (ok) { quizSession.score++; document.getElementById('q-score-live').textContent = quizSession.score; }
+    else { quizSession.wrongItems.push(target); state.starred[target.id] = true; saveState(); }
+  }
+
+  const fb = document.getElementById('q-feedback');
+  const ft = document.getElementById('q-fb-title');
+  const fd = document.getElementById('q-fb-detail');
+  const allOptsBox = document.getElementById('q-fb-all-opts');
+  const retryBtn = document.getElementById('btn-retry-question');
+
+  fb.className = `p-4 rounded-2xl border text-sm space-y-3 ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+  ft.textContent = ok ? (isRetry ? '✓ 修正後答對了！' : '✓ 答對了！') : '✗ 答錯了（已收錄至錯題本，下方附各選項解析）';
   ft.className = `font-bold text-base ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
-  fd.textContent = `${target.w} (${target.pos}) — ${target.zh}`;
+  fd.textContent = `正解：${target.w} (${target.pos}) [Level ${target.lvl}] — ${target.zh}`;
+
+  if (retryBtn) retryBtn.classList.toggle('hidden', ok);
+
+  if (allOptsBox && q.choices && quizConfig.qtype !== 'spell') {
+    allOptsBox.classList.remove('hidden');
+    allOptsBox.innerHTML = `<div class="font-bold text-slate-700 mb-1">各選項單字解析：</div>` +
+      q.choices.map((c, idx) => {
+        const isAns = c.id === target.id;
+        return `<div class="px-2.5 py-1.5 rounded-lg ${isAns ? 'bg-emerald-100/80 text-emerald-950 font-semibold' : 'bg-white/80 text-slate-700'}">
+          (${String.fromCharCode(65 + idx)}) <strong>${escapeHtml(c.w)}</strong> <span class="text-slate-500">${escapeHtml(c.pos)}</span> [L${c.lvl}] — ${escapeHtml(c.zh)} ${isAns ? '<span class="ml-1 text-emerald-700">✓ 正解</span>' : ''}
+        </div>`;
+      }).join('');
+  } else if (allOptsBox) {
+    allOptsBox.classList.add('hidden');
+  }
+
   document.getElementById('btn-next-question').textContent = quizSession.current + 1 >= quizSession.questions.length ? '查看測驗結果 →' : '下一題 →';
 }
+
+const retryQBtn = document.getElementById('btn-retry-question');
+if (retryQBtn) {
+  retryQBtn.addEventListener('click', () => {
+    quizSession.answered = false;
+    quizSession.questions[quizSession.current].isRetrying = true;
+    document.getElementById('q-feedback').classList.add('hidden');
+    if (quizConfig.qtype === 'spell') {
+      const inp = document.getElementById('q-spell-input');
+      if (inp) { inp.disabled = false; inp.value = ''; inp.focus(); }
+    } else {
+      document.querySelectorAll('.q-opt-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+      });
+    }
+  });
+}
+
 document.getElementById('btn-next-question').addEventListener('click', () => {
   if (quizSession.current + 1 >= quizSession.questions.length) finishQuiz(); else { quizSession.current++; renderQuestion(); }
 });
@@ -2913,12 +2988,12 @@ function buildMockQuestions(mtype, scope, count) {
   if (pool.length < count) {
     // Supplement with official vocab-based formal exam items from matching CEEC level
     let vPool = VOCAB.filter(v => {
-      if (mtype === 'CAP') return scope === 'basic' ? v.lvl <= 2 : v.lvl <= 3;
-      if (mtype === 'GSAT') return scope === 'basic' ? v.lvl <= 4 : (v.lvl >= 3 && v.lvl <= 5);
-      if (mtype === 'AST') return v.lvl >= 5;
+      if (mtype === 'CAP') return scope === 'basic' ? v.lvl <= 2 : (v.lvl === 2 || v.lvl === 3);
+      if (mtype === 'GSAT') return scope === 'basic' ? (v.lvl === 3 || v.lvl === 4) : (v.lvl === 4 || v.lvl === 5);
+      if (mtype === 'AST') return v.lvl === 6 || (v.lvl === 5 && v.w.length >= 7);
       if (scope === '初級') return v.lvl <= 2;
-      if (scope === '中級') return v.lvl >= 3 && v.lvl <= 4;
-      if (scope === '中高級') return v.lvl >= 4 && v.lvl <= 5;
+      if (scope === '中級') return v.lvl === 3 || v.lvl === 4;
+      if (scope === '中高級') return v.lvl === 5;
       if (scope === '高級') return v.lvl === 6;
       return true;
     });
