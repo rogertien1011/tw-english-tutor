@@ -1059,7 +1059,7 @@
       <div class="overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 pr-1 leading-relaxed">
         <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
           <p class="font-bold text-amber-900">1. 老師專屬權限與帳號識別</p>
-          <p class="mt-0.5"><code>rogertien1011@gmail.com</code>（含綁定此信箱的 LINE 帳號）登入後會自動取得<strong>【老師】</strong>標籤，並解鎖橘黃色的<strong>「老師寄卷」</strong>分頁（學生帳號完全看不到）。</p>
+          <p class="mt-0.5"><code>rogertien1011@gmail.com</code> 與 <code>mirtien1002@gmail.com</code>（含綁定這兩個信箱的 LINE 帳號）登入後會自動取得<strong>【老師】</strong>標籤，並解鎖橘黃色的<strong>「老師寄卷」</strong>分頁（學生帳號完全看不到）。</p>
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
           <p class="font-bold text-slate-900">2. 派發「無答案作業卷」與專屬作答連結</p>
@@ -1130,7 +1130,7 @@ async function sendEmailViaSupabase(to, subject, body) {
 }
 
 
-const TEACHER_EMAILS = ['rogertien1011@gmail.com'];
+const TEACHER_EMAILS = ['rogertien1011@gmail.com', 'mirtien1002@gmail.com'];
 function resolveUserRole(email) {
   const e = (email || '').trim().toLowerCase();
   return TEACHER_EMAILS.includes(e) ? 'teacher' : 'student';
