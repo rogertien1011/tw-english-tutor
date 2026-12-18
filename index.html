@@ -79,7 +79,10 @@
         <button id="tab-stats" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-tab="stats">
           <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>學習統計</span>
         </button>
-        <button id="tab-teacher" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="teacher">
+        <button id="tab-students" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="students">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i><span>學生紀錄</span>
+        </button>
+                <button id="tab-teacher" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="teacher">
           <i data-lucide="mail-check" class="w-3.5 h-3.5"></i><span>老師寄卷</span>
         </button>
       </nav>
@@ -725,6 +728,98 @@
     </section>
 
     <!-- ==================== TAB 6: TEACHER EXPORT & EMAIL ==================== -->
+    
+    <!-- ==================== TEACHER ONLY: STUDENT LEARNING RECORDS ==================== -->
+    <section id="view-students" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">老師專用</span>
+              <h2 class="text-lg font-extrabold text-slate-900">學生學習狀況查詢</h2>
+            </div>
+            <p id="stu-source-note" class="text-xs text-slate-500 mt-1">查詢各學生的熟記單字、錯題數、測驗平均分數與最近作答紀錄。</p>
+          </div>
+          <button id="btn-stu-refresh" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 重新整理紀錄
+          </button>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">學生人數</div>
+            <div id="stu-kpi-users" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">累計測驗次數</div>
+            <div id="stu-kpi-attempts" class="text-xl font-extrabold text-indigo-600 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">整體平均分數</div>
+            <div id="stu-kpi-avg" class="text-xl font-extrabold text-emerald-600 mt-0.5">0%</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">資料來源</div>
+            <div id="stu-kpi-src" class="text-sm font-bold text-slate-700 mt-1.5">讀取中…</div>
+          </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="stu-search" type="text" placeholder="搜尋學生姓名或 Email..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="stu-type-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="all">全部測驗類型</option>
+            <option value="單字">單字測驗</option>
+            <option value="模擬考">正式模擬考</option>
+            <option value="作業卷">老師作業卷</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Student Summary Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">學生總覽</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2.5 px-3">學生姓名</th>
+                <th class="py-2.5 px-3">信箱／識別</th>
+                <th class="py-2.5 px-3">熟記字數</th>
+                <th class="py-2.5 px-3">測驗次數</th>
+                <th class="py-2.5 px-3">平均正確率</th>
+                <th class="py-2.5 px-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="stu-summary-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="stu-summary-empty" class="hidden text-center py-6 text-xs text-slate-400">目前尚無符合條件的學生資料。</div>
+      </div>
+
+      <!-- Detailed Quiz Attempts Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">詳細測驗與作業紀錄</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2.5 px-3">時間</th>
+                <th class="py-2.5 px-3">學生</th>
+                <th class="py-2.5 px-3">考試範圍</th>
+                <th class="py-2.5 px-3">題型</th>
+                <th class="py-2.5 px-3">得分</th>
+                <th class="py-2.5 px-3">正確率</th>
+              </tr>
+            </thead>
+            <tbody id="stu-attempts-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="stu-attempts-empty" class="hidden text-center py-6 text-xs text-slate-400">目前尚無符合條件的測驗紀錄。</div>
+      </div>
+    </section>
+
     <section id="view-teacher" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Builder Controls -->
@@ -1070,7 +1165,11 @@
           <p class="mt-0.5">可先點擊<strong>「預覽學生線上作答畫面」</strong>確認題目無誤且未洩漏答案。寄出後，學生點開信件內的專屬連結填答並交卷，系統會自動計算百分制分數、顯示正確答案與完整訂正解析，並自動收錄錯題。</p>
         </div>
         <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-          <p class="font-bold text-indigo-900">4. 1–12 年級與四大正式模擬考</p>
+          <p class="font-bold text-emerald-900">4. 查詢「學生紀錄」與一鍵派卷</p>
+          <p class="mt-0.5">進入<strong>「學生紀錄」</strong>分頁，可搜尋各學生的姓名或 Email、篩選單字測驗／模擬考／作業卷，檢視熟記單字數、測驗平均正確率與詳細作答時間，並可一鍵帶入學生資料前往「老師寄卷」。</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <p class="font-bold text-indigo-900">5. 1–12 年級與四大正式模擬考</p>
           <p class="mt-0.5">課堂中可直接利用<strong>「快速切換程度」</strong>切換小一至高三個別年級，或使用<strong>「模擬考」</strong>分頁演練國中教育會考（CAP）、大學學測（GSAT）、分科測驗（AST）與 GEPT 初至高級正式題型；右上角可隨時重開本手冊或點擊「登出」。</p>
         </div>
       </div>
@@ -1358,6 +1457,7 @@ function updateHeaderStats() {
     }
 
     if (tTab) tTab.classList.toggle('hidden', !isT);
+    const sTab = document.getElementById('tab-students'); if (sTab) sTab.classList.toggle('hidden', !isT);
     if (btnMockEmail) btnMockEmail.classList.toggle('hidden', !isT);
     if (btnQuizEmail) btnQuizEmail.classList.toggle('hidden', !isT);
     if (tEmail && !tEmail.value && !isLineSynthetic) tEmail.value = state.user.email;
@@ -1367,6 +1467,7 @@ function updateHeaderStats() {
     if (hOut) hOut.classList.add('hidden');
     if (hG) hG.classList.add('hidden');
     if (tTab) tTab.classList.add('hidden');
+    const sTab = document.getElementById('tab-students'); if (sTab) sTab.classList.add('hidden');
     if (btnMockEmail) btnMockEmail.classList.add('hidden');
     if (btnQuizEmail) btnQuizEmail.classList.add('hidden');
   }
@@ -1485,27 +1586,27 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 // ==================== TAB NAVIGATION ====================
 let activeTab = 'learn';
 function switchTab(tab) {
-  if (tab === 'teacher' && !isTeacherUser()) {
+  if ((tab === 'teacher' || tab === 'students') && !isTeacherUser()) {
     showToast('此功能僅限老師權限帳號使用');
     return;
   }
   activeTab = tab;
   const assignView = document.getElementById('view-assignment');
   if (assignView && tab !== 'assignment') assignView.classList.add('hidden');
-  ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'teacher', 'stats'].forEach(t => {
+  ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'students', 'teacher', 'stats'].forEach(t => {
     const view = document.getElementById(`view-${t}`);
     const btn = document.getElementById(`tab-${t}`);
     if (!view || !btn) return;
     if (t === tab) {
       view.classList.remove('hidden');
-      if (t === 'teacher') {
+      if (t === 'teacher' || t === 'students') {
         btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-600 text-white shadow-sm shrink-0 border border-amber-600';
       } else {
         btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm shrink-0';
       }
     } else {
       view.classList.add('hidden');
-      if (t === 'teacher') {
+      if (t === 'teacher' || t === 'students') {
         btn.className = 'nav-tab ' + (isTeacherUser() ? '' : 'hidden ') + 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200';
       } else {
         btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
@@ -1518,6 +1619,7 @@ function switchTab(tab) {
   if (tab === 'reading') renderReadingAndListening();
   if (tab === 'quiz') updateHeaderStats();
   if (tab === 'mock') updateMockScopeOptions();
+  if (tab === 'students') loadAndRenderStudentRecords();
 }
 document.querySelectorAll('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -2168,6 +2270,7 @@ function finishQuiz() {
   };
   state.history.unshift(rec);
   if (state.history.length > 30) state.history.pop();
+  syncQuizRecordToCloud(rec);
   state.lastQuizDetail = { ...rec, items: quizSession.questions.map(q => ({ w: q.target.w, pos: q.target.pos, zh: q.target.zh, lvl: q.target.lvl, ok: q.userOk })) };
   saveState();
 
@@ -2318,7 +2421,7 @@ function generateTeacherPaper() {
 
 function openStudentAssignment(asnObj) {
   activeStudentAssignment = asnObj;
-  ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'teacher', 'stats'].forEach(t => {
+  ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'students', 'teacher', 'stats'].forEach(t => {
     const v = document.getElementById(`view-${t}`); if (v) v.classList.add('hidden');
   });
   document.getElementById('view-assignment').classList.remove('hidden');
@@ -2564,6 +2667,176 @@ const closeTG = document.getElementById('btn-close-teacher-guide');
 if (closeTG) closeTG.addEventListener('click', () => closeUsageGuide('teacher'));
 const xTG = document.getElementById('btn-teacher-guide-x');
 if (xTG) xTG.addEventListener('click', () => closeUsageGuide('teacher'));
+
+
+// ==================== TEACHER: STUDENT LEARNING RECORDS ====================
+let stuCache = { students: [], attempts: [], source: 'local' };
+
+async function syncQuizRecordToCloud(rec) {
+  try {
+    if (!sb || !state.user) return;
+    const { data: sessionData } = await sb.auth.getSession();
+    const uid = sessionData && sessionData.session && sessionData.session.user && sessionData.session.user.id;
+    if (!uid) return;
+    const displayName = (state.user.displayName || state.user.name || '').trim();
+    const contactEmail = getCanonicalEmail(state.user) || state.user.email || '';
+    await sb.from('profiles').upsert({
+      id: uid,
+      email: contactEmail,
+      display_name: displayName || contactEmail,
+      role: isTeacherUser() ? 'teacher' : 'student'
+    }, { onConflict: 'id' });
+    await sb.from('quiz_attempts').insert({
+      user_id: uid,
+      student_name: displayName || contactEmail,
+      diff_label: rec.diff || '',
+      qtype_label: rec.qtype || '',
+      score: rec.score || 0,
+      total: rec.total || 0,
+      accuracy: rec.acc || 0,
+      items_json: rec.items || []
+    });
+  } catch (e) {}
+}
+
+async function loadAndRenderStudentRecords() {
+  const srcEl = document.getElementById('stu-kpi-src');
+  if (srcEl) srcEl.textContent = '載入中…';
+
+  let loadedFromCloud = false;
+  if (sb) {
+    try {
+      const [pRes, aRes, vRes] = await Promise.all([
+        sb.from('profiles').select('id,email,display_name,role,created_at').limit(200),
+        sb.from('quiz_attempts').select('id,user_id,student_name,diff_label,qtype_label,score,total,accuracy,created_at').order('created_at', { ascending: false }).limit(200),
+        sb.from('vocab_progress').select('user_id,mastered').eq('mastered', true).limit(2000)
+      ]);
+      if (!pRes.error && !aRes.error && (pRes.data?.length || aRes.data?.length)) {
+        const masteredByUid = {};
+        (vRes.data || []).forEach(r => {
+          masteredByUid[r.user_id] = (masteredByUid[r.user_id] || 0) + 1;
+        });
+        const attemptsByUid = {};
+        const normAttempts = (aRes.data || []).map(a => {
+          if (!attemptsByUid[a.user_id]) attemptsByUid[a.user_id] = [];
+          attemptsByUid[a.user_id].push(a);
+          const dt = a.created_at ? new Date(a.created_at).toLocaleString('zh-TW', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+          return {
+            date: dt,
+            student: a.student_name || '未命名學生',
+            diff: a.diff_label || '',
+            qtype: a.qtype_label || '',
+            score: a.score || 0,
+            total: a.total || 0,
+            acc: a.accuracy || 0
+          };
+        });
+        const normStudents = (pRes.data || []).map(p => {
+          const list = attemptsByUid[p.id] || [];
+          const avg = list.length ? Math.round(list.reduce((s, x) => s + (x.accuracy || 0), 0) / list.length) : 0;
+          return {
+            name: p.display_name || (p.email || '').split('@')[0] || '未命名學生',
+            email: (p.email && !p.email.endsWith('@line.local')) ? p.email : 'LINE 帳號（未綁定信箱）',
+            mastered: masteredByUid[p.id] || 0,
+            count: list.length,
+            avg
+          };
+        });
+        stuCache = { students: normStudents, attempts: normAttempts, source: 'cloud' };
+        loadedFromCloud = true;
+      }
+    } catch (e) {}
+  }
+
+  if (!loadedFromCloud) {
+    // Fallback to local records saved on this browser
+    const localStudents = [];
+    const localAttempts = [];
+    const meName = (state.user && (state.user.displayName || state.user.name)) || '本機學習者';
+    const meEmail = getCanonicalEmail(state.user) || '本機紀錄（尚未同步雲端）';
+    const mCount = Object.keys(state.mastered).length;
+    const hList = state.history || [];
+    const avg = hList.length ? Math.round(hList.reduce((s, x) => s + (x.acc || 0), 0) / hList.length) : 0;
+    localStudents.push({ name: meName, email: meEmail, mastered: mCount, count: hList.length, avg });
+    hList.forEach(h => {
+      localAttempts.push({
+        date: h.date || '',
+        student: meName,
+        diff: h.diff || '',
+        qtype: h.qtype || '',
+        score: h.score || 0,
+        total: h.total || 0,
+        acc: h.acc || 0
+      });
+    });
+    stuCache = { students: localStudents, attempts: localAttempts, source: 'local' };
+  }
+  renderStudentRecordsTable();
+}
+
+function renderStudentRecordsTable() {
+  const q = ((document.getElementById('stu-search') || {}).value || '').trim().toLowerCase();
+  const typeF = (document.getElementById('stu-type-filter') || {}).value || 'all';
+
+  const fStudents = stuCache.students.filter(s =>
+    !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+  );
+  const fAttempts = stuCache.attempts.filter(a => {
+    if (q && !a.student.toLowerCase().includes(q) && !a.diff.toLowerCase().includes(q)) return false;
+    if (typeF !== 'all' && !a.diff.includes(typeF) && !a.qtype.includes(typeF)) return false;
+    return true;
+  });
+
+  document.getElementById('stu-kpi-users').textContent = fStudents.length.toLocaleString();
+  document.getElementById('stu-kpi-attempts').textContent = fAttempts.length.toLocaleString();
+  const avgAll = fAttempts.length ? Math.round(fAttempts.reduce((s, x) => s + (x.acc || 0), 0) / fAttempts.length) : 0;
+  document.getElementById('stu-kpi-avg').textContent = `${avgAll}%`;
+  document.getElementById('stu-kpi-src').textContent = stuCache.source === 'cloud' ? 'Supabase 雲端同步' : '本機紀錄（啟用 SQL 後可跨裝置）';
+
+  const sBody = document.getElementById('stu-summary-tbody');
+  document.getElementById('stu-summary-empty').classList.toggle('hidden', fStudents.length > 0);
+  sBody.innerHTML = fStudents.map(s => `
+    <tr class="hover:bg-slate-50">
+      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+      <td class="py-2.5 px-3 text-slate-500">${escapeHtml(s.email)}</td>
+      <td class="py-2.5 px-3 font-semibold text-indigo-700">${s.mastered}</td>
+      <td class="py-2.5 px-3">${s.count} 回</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${s.avg >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${s.avg}%</span></td>
+      <td class="py-2.5 px-3 text-right">
+        <button type="button" onclick="quickAssignStudent('${escapeAttr(s.name)}','${escapeAttr(s.email)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">派發作業卷</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const aBody = document.getElementById('stu-attempts-tbody');
+  document.getElementById('stu-attempts-empty').classList.toggle('hidden', fAttempts.length > 0);
+  aBody.innerHTML = fAttempts.map(a => `
+    <tr class="hover:bg-slate-50">
+      <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(a.date)}</td>
+      <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(a.student)}</td>
+      <td class="py-2.5 px-3 text-slate-700">${escapeHtml(a.diff)}</td>
+      <td class="py-2.5 px-3 text-slate-600">${escapeHtml(a.qtype)}</td>
+      <td class="py-2.5 px-3 font-semibold">${a.score} / ${a.total}</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${a.acc >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${a.acc}%</span></td>
+    </tr>
+  `).join('');
+}
+
+window.quickAssignStudent = function(name, email) {
+  switchTab('teacher');
+  const sIn = document.getElementById('t-student');
+  const eIn = document.getElementById('t-email');
+  if (sIn) sIn.value = name || '';
+  if (eIn) eIn.value = (email && email.includes('@') && !email.includes('未綁定')) ? email : '';
+  showToast(`已帶入學生資料：${name}`);
+};
+
+const stuRefBtn = document.getElementById('btn-stu-refresh');
+if (stuRefBtn) stuRefBtn.addEventListener('click', loadAndRenderStudentRecords);
+const stuSearchIn = document.getElementById('stu-search');
+if (stuSearchIn) stuSearchIn.addEventListener('input', renderStudentRecordsTable);
+const stuTypeSel = document.getElementById('stu-type-filter');
+if (stuTypeSel) stuTypeSel.addEventListener('change', renderStudentRecordsTable);
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
