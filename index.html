@@ -28,36 +28,41 @@
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Top Navigation -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <!-- Row 1: Brand + Account -->
-      <div class="h-14 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm md:shadow-none">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <!-- Row 1: Compact Single-Row Brand + Hamburger (mobile) + Account -->
+      <div class="h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-mobile-menu" type="button" class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0" aria-label="展開功能選單" aria-expanded="false">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="graduation-cap" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">MIR英語家教全能教室</h1>
+            <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate leading-tight">MIR英語家教全能教室</h1>
             <p class="text-[11px] text-slate-500 truncate hidden sm:block">1–12年級・GEPT 初級至高級・單字／文法／句型／翻譯／閱讀／聽力／模擬考</p>
+            <p id="mobile-active-tab-label" class="text-[11px] font-semibold text-indigo-600 truncate md:hidden">目前：單字</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-hdr-guide" type="button" class="hidden px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 flex items-center gap-1 shrink-0" title="開啟使用手冊">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-hdr-guide" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 flex items-center gap-1 shrink-0" title="開啟使用手冊">
             <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">使用手冊</span>
           </button>
-          <button id="btn-auth-open" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0">
+          <button id="btn-auth-open" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0">
             <i data-lucide="user-circle-2" class="w-4 h-4 text-indigo-600"></i>
-            <span id="hdr-user-label" class="max-w-[150px] truncate">登入 / 註冊</span>
+            <span id="hdr-user-label" class="max-w-[90px] sm:max-w-[150px] truncate">登入 / 註冊</span>
           </button>
-          <button id="btn-hdr-logout" type="button" class="hidden px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 flex items-center gap-1 shrink-0" title="登出帳號">
+          <button id="btn-hdr-logout" type="button" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 flex items-center gap-1 shrink-0" title="登出帳號">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">登出</span>
           </button>
         </div>
       </div>
-      <!-- Row 2: Full unclipped Navigation Tabs -->
-      <nav class="flex flex-wrap items-center gap-1.5 pb-2.5" role="tablist">
+
+      <!-- Desktop Horizontal Navigation Tabs -->
+      <nav class="hidden md:flex flex-wrap items-center gap-1.5 pb-2.5" role="tablist">
         <button id="tab-learn" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm shrink-0" data-tab="learn">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>單字</span>
         </button>
@@ -82,10 +87,43 @@
         <button id="tab-students" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="students">
           <i data-lucide="users" class="w-3.5 h-3.5"></i><span>學生紀錄</span>
         </button>
-                <button id="tab-teacher" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="teacher">
+        <button id="tab-teacher" class="nav-tab hidden px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 shrink-0 border border-amber-200" data-tab="teacher">
           <i data-lucide="mail-check" class="w-3.5 h-3.5"></i><span>老師寄卷</span>
         </button>
       </nav>
+    </div>
+
+    <!-- Mobile Expandable Slide-Down Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-3 shadow-lg">
+      <div class="grid grid-cols-2 gap-2" role="tablist">
+        <button id="m-tab-learn" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm" data-tab="learn">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span>單字</span>
+        </button>
+        <button id="m-tab-grammar" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="grammar">
+          <i data-lucide="git-branch" class="w-4 h-4 shrink-0"></i><span>文法句型</span>
+        </button>
+        <button id="m-tab-translation" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="translation">
+          <i data-lucide="languages" class="w-4 h-4 shrink-0"></i><span>翻譯</span>
+        </button>
+        <button id="m-tab-reading" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="reading">
+          <i data-lucide="headphones" class="w-4 h-4 shrink-0"></i><span>閱讀聽力</span>
+        </button>
+        <button id="m-tab-quiz" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="quiz">
+          <i data-lucide="zap" class="w-4 h-4 shrink-0"></i><span>單字測驗</span>
+        </button>
+        <button id="m-tab-mock" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="mock">
+          <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i><span>模擬考</span>
+        </button>
+        <button id="m-tab-stats" class="mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700" data-tab="stats">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>學習統計</span>
+        </button>
+        <button id="m-tab-students" class="mobile-nav-tab hidden px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-amber-100 text-amber-900 border border-amber-200" data-tab="students">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>學生紀錄</span>
+        </button>
+        <button id="m-tab-teacher" class="mobile-nav-tab hidden px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-amber-100 text-amber-900 border border-amber-200" data-tab="teacher">
+          <i data-lucide="mail-check" class="w-4 h-4 shrink-0"></i><span>老師寄卷</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -106,7 +144,7 @@
           已完成測驗：<strong id="hdr-quizzes" class="font-bold">0</strong> 回
         </span>
       </div>
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs w-full sm:w-auto">
         <span class="text-indigo-700 font-medium">篩選模式：</span>
         <select id="global-filter-mode" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs">
           <option value="both">年級＋GEPT 連動</option>
@@ -146,21 +184,7 @@
             <option value="10-12">高中 10–12 年級（全範圍）</option>
           </optgroup>
         </select>
-        <div class="flex items-center gap-1.5 pl-2 border-l border-indigo-200/80">
-          <span class="text-indigo-700 font-medium hidden sm:inline">聽力語音：</span>
-          <select id="tts-gender-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full" title="選擇朗讀者聲音">
-            <option value="female">👩 女聲</option>
-            <option value="male">👨 男聲</option>
-          </select>
-          <select id="tts-rate-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full" title="調整朗讀語速">
-            <option value="0.6">0.6x 很慢</option>
-            <option value="0.75">0.75x 慢速</option>
-            <option value="0.9" selected>0.9x 適中</option>
-            <option value="1.0">1.0x 正常</option>
-            <option value="1.15">1.15x 偏快</option>
-            <option value="1.3">1.3x 快速</option>
-          </select>
-        </div>
+
       </div>
     </div>
   </div>
@@ -245,9 +269,6 @@
               <div class="flex items-center justify-between">
                 <span id="fc-level-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Level 1</span>
                 <div class="flex items-center gap-2">
-                  <button id="fc-speak-front" type="button" class="hidden p-2 rounded-full hover:bg-slate-100 text-slate-600" title="發音">
-                    <i data-lucide="volume-2" class="w-5 h-5"></i>
-                  </button>
                   <button id="fc-star-front" type="button" class="p-2 rounded-full hover:bg-amber-50 text-slate-400" title="加入錯題/星號">
                     <i data-lucide="star" class="w-5 h-5"></i>
                   </button>
@@ -262,9 +283,6 @@
             <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-md p-6 sm:p-8 flex flex-col justify-between">
               <div class="flex items-center justify-between">
                 <span id="fc-level-badge-back" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 text-white">Level 1</span>
-                <button id="fc-speak-back" type="button" class="hidden p-2 rounded-full hover:bg-white/20 text-white" title="發音">
-                  <i data-lucide="volume-2" class="w-5 h-5"></i>
-                </button>
               </div>
               <div class="text-center my-auto py-4 space-y-3">
                 <p id="fc-word-back" class="text-lg font-semibold text-indigo-100">a/an (art.)</p>
@@ -440,6 +458,23 @@
             <option value="中級">GEPT 中級</option>
             <option value="中高級">GEPT 中高級</option>
             <option value="高級">GEPT 高級</option>
+          </select>
+        </div>
+      </div>
+      <div id="rl-tts-bar" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <span class="font-bold text-indigo-900 flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4 text-indigo-600"></i> 聽力朗讀設定（僅限聽力測驗使用）</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="tts-gender-select" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="選擇朗讀者聲音">
+            <option value="female">👩 女聲</option>
+            <option value="male">👨 男聲</option>
+          </select>
+          <select id="tts-rate-select" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="調整朗讀語速">
+            <option value="0.6">0.6x 很慢</option>
+            <option value="0.75">0.75x 慢速</option>
+            <option value="0.9" selected>0.9x 適中</option>
+            <option value="1.0">1.0x 正常</option>
+            <option value="1.15">1.15x 偏快</option>
+            <option value="1.3">1.3x 快速</option>
           </select>
         </div>
       </div>
@@ -1469,7 +1504,7 @@ if (ttsGenderSel) {
   ttsGenderSel.addEventListener('change', (e) => {
     ttsPrefs.gender = e.target.value;
     saveTtsPrefs();
-    speakWord(ttsPrefs.gender === 'male' ? 'Hello, I am your English tutor.' : 'Hello, I am your English tutor.');
+    if (activeTab === 'reading') speakWord('Hello, I am your English tutor.');
     showToast(`朗讀聲音已切換為：${ttsPrefs.gender === 'male' ? '👨 男聲' : '👩 女聲'}`);
   });
 }
@@ -1602,6 +1637,8 @@ function updateHeaderStats() {
 
     if (tTab) tTab.classList.toggle('hidden', !isT);
     const sTab = document.getElementById('tab-students'); if (sTab) sTab.classList.toggle('hidden', !isT);
+    const mtTab = document.getElementById('m-tab-teacher'); if (mtTab) mtTab.classList.toggle('hidden', !isT);
+    const msTab = document.getElementById('m-tab-students'); if (msTab) msTab.classList.toggle('hidden', !isT);
     if (btnMockEmail) btnMockEmail.classList.toggle('hidden', !isT);
     if (btnQuizEmail) btnQuizEmail.classList.toggle('hidden', !isT);
     if (tEmail && !tEmail.value && !isLineSynthetic) tEmail.value = state.user.email;
@@ -1612,6 +1649,8 @@ function updateHeaderStats() {
     if (hG) hG.classList.add('hidden');
     if (tTab) tTab.classList.add('hidden');
     const sTab = document.getElementById('tab-students'); if (sTab) sTab.classList.add('hidden');
+    const mtTab = document.getElementById('m-tab-teacher'); if (mtTab) mtTab.classList.add('hidden');
+    const msTab = document.getElementById('m-tab-students'); if (msTab) msTab.classList.add('hidden');
     if (btnMockEmail) btnMockEmail.classList.add('hidden');
     if (btnQuizEmail) btnQuizEmail.classList.add('hidden');
   }
@@ -1766,9 +1805,54 @@ function switchTab(tab) {
   if (tab === 'mock') updateMockScopeOptions();
   if (tab === 'students') loadAndRenderStudentRecords();
   if (tab === 'teacher') loadAndPopulateTeacherRoster();
+  if (typeof syncMobileDrawerActive === 'function') syncMobileDrawerActive(tab);
+}
+const TAB_LABELS = {
+  learn: '單字', grammar: '文法句型', translation: '翻譯', reading: '閱讀聽力',
+  quiz: '單字測驗', mock: '模擬考', stats: '學習統計', students: '學生紀錄', teacher: '老師寄卷'
+};
+function closeMobileDrawer() {
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const toggleBtn = document.getElementById('btn-mobile-menu');
+  if (drawer) drawer.classList.add('hidden');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+}
+function syncMobileDrawerActive(tab) {
+  const lbl = document.getElementById('mobile-active-tab-label');
+  if (lbl && TAB_LABELS[tab]) lbl.textContent = `目前：${TAB_LABELS[tab]}`;
+  document.querySelectorAll('.mobile-nav-tab').forEach(mBtn => {
+    const t = mBtn.dataset.tab;
+    const isTeacherTab = (t === 'teacher' || t === 'students');
+    const hiddenCls = (isTeacherTab && !isTeacherUser()) ? 'hidden ' : '';
+    if (t === tab) {
+      mBtn.className = isTeacherTab
+        ? `mobile-nav-tab ${hiddenCls}px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-amber-600 text-white shadow-sm border border-amber-600`
+        : `mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm`;
+    } else {
+      mBtn.className = isTeacherTab
+        ? `mobile-nav-tab ${hiddenCls}px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-amber-100 text-amber-900 border border-amber-200`
+        : `mobile-nav-tab px-3 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-slate-100 text-slate-700`;
+    }
+  });
+}
+const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener('click', () => {
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (!drawer) return;
+    const willOpen = drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !willOpen);
+    mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
 }
 document.querySelectorAll('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab);
+    closeMobileDrawer();
+  });
 });
 
 // Global Level Sync
@@ -1998,8 +2082,6 @@ document.getElementById('fc-inner').addEventListener('click', e => {
   isFlipped = !isFlipped;
   document.getElementById('fc-inner').classList.toggle('rotate-y-180', isFlipped);
 });
-document.getElementById('fc-speak-front').addEventListener('click', e => { e.stopPropagation(); if (filteredVocab[fcIndex]) speakWord(filteredVocab[fcIndex].w); });
-document.getElementById('fc-speak-back').addEventListener('click', e => { e.stopPropagation(); if (filteredVocab[fcIndex]) speakWord(filteredVocab[fcIndex].w); });
 document.getElementById('fc-star-front').addEventListener('click', e => { e.stopPropagation(); if (filteredVocab[fcIndex]) toggleStar(filteredVocab[fcIndex].id); });
 document.getElementById('fc-master-btn').addEventListener('click', () => { if (filteredVocab[fcIndex]) toggleMaster(filteredVocab[fcIndex].id); });
 document.getElementById('fc-prev').addEventListener('click', () => { if (!filteredVocab.length) return; fcIndex = (fcIndex - 1 + filteredVocab.length) % filteredVocab.length; renderFlashcard(); });
@@ -2281,12 +2363,14 @@ window.checkListen = function(lid, chosen) {
 document.getElementById('subtab-read').addEventListener('click', () => {
   document.getElementById('read-box').classList.remove('hidden');
   document.getElementById('listen-box').classList.add('hidden');
+  const ttsBar = document.getElementById('rl-tts-bar'); if (ttsBar) ttsBar.classList.add('hidden');
   document.getElementById('subtab-read').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white';
   document.getElementById('subtab-listen').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
 });
 document.getElementById('subtab-listen').addEventListener('click', () => {
   document.getElementById('read-box').classList.add('hidden');
   document.getElementById('listen-box').classList.remove('hidden');
+  const ttsBar = document.getElementById('rl-tts-bar'); if (ttsBar) ttsBar.classList.remove('hidden');
   document.getElementById('subtab-listen').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white';
   document.getElementById('subtab-read').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
 });
@@ -3076,7 +3160,7 @@ async function loadAndRenderStudentRecords() {
       if (!vRes.error) cloudMastered = vRes.data || [];
     } catch (e) {}
 
-    if (!cloudError && (cloudProfiles.length > 0 || cloudAttempts.length > 0)) {
+    if (cloudProfiles.length > 0 || cloudAttempts.length > 0) {
       loadedFromCloud = true;
     }
   }
@@ -3120,7 +3204,15 @@ async function loadAndRenderStudentRecords() {
       }
     });
     stuCache = { students: normStudents, attempts: normAttempts, source: 'cloud' };
-    if (noteEl) noteEl.textContent = `✓ 已從 Supabase 雲端載入 ${normStudents.length} 位學員與 ${normAttempts.length} 筆作答紀錄。`;
+    if (noteEl) {
+      if (cloudError) {
+        noteEl.textContent = `⚠ profiles 讀取受限（${cloudError}），已先從作答紀錄載入 ${normStudents.length} 位學員與 ${normAttempts.length} 筆紀錄。`;
+      } else if (normStudents.length <= 1) {
+        noteEl.textContent = `ℹ 已連線 Supabase，但目前僅讀到 ${normStudents.length} 位學員（${normAttempts.length} 筆作答紀錄）。若已有其他學生登入卻看不到，請確認已於 SQL Editor 執行老師讀取 RLS 規則，並以 Gmail 老師帳號登入（非 LINE 帳號）。`;
+      } else {
+        noteEl.textContent = `✓ 已從 Supabase 雲端載入 ${normStudents.length} 位學員與 ${normAttempts.length} 筆作答紀錄。`;
+      }
+    }
   } else {
     // Graceful fallback: include current user + any local history so teacher never sees a blank broken screen
     const meName = (state.user && (state.user.displayName || state.user.name)) || '本機帳號';
@@ -3136,7 +3228,7 @@ async function loadAndRenderStudentRecords() {
     stuCache = { students: localStudents, attempts: localAttempts, source: 'local' };
     if (noteEl) {
       noteEl.textContent = cloudError
-        ? `⚠ 雲端學員資料尚未開通讀取（請於 Supabase SQL Editor 執行老師 RLS 規則）。目前顯示本機紀錄。`
+        ? `⚠ 雲端讀取失敗：${cloudError}（請於 Supabase SQL Editor 執行老師 RLS 規則，並以 Gmail 老師帳號登入）。目前顯示本機紀錄。`
         : `目前雲端尚無學生資料（學生登入或完成測驗後會自動寫入 profiles / quiz_attempts）。目前顯示本機紀錄。`;
     }
   }
