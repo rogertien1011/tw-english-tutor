@@ -25,7 +25,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Top Navigation -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
@@ -57,7 +57,7 @@
         </div>
       </div>
       <!-- Row 2: Full unclipped Navigation Tabs -->
-      <nav class="flex items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar" role="tablist">
+      <nav class="flex flex-wrap items-center gap-1.5 pb-2.5" role="tablist">
         <button id="tab-learn" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm shrink-0" data-tab="learn">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>單字</span>
         </button>
@@ -108,7 +108,7 @@
       </div>
       <div class="flex items-center gap-2 text-xs">
         <span class="text-indigo-700 font-medium">快速切換程度：</span>
-        <select id="global-level-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs">
+        <select id="global-level-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -131,12 +131,12 @@
           </optgroup>
         </select>
         <div class="flex items-center gap-1.5 pl-2 border-l border-indigo-200/80">
-          <span class="text-indigo-700 font-medium hidden sm:inline">朗讀：</span>
-          <select id="tts-gender-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="選擇朗讀者聲音">
+          <span class="text-indigo-700 font-medium hidden sm:inline">聽力語音：</span>
+          <select id="tts-gender-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full" title="選擇朗讀者聲音">
             <option value="female">👩 女聲</option>
             <option value="male">👨 男聲</option>
           </select>
-          <select id="tts-rate-select" class="px-2 py-0.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="調整朗讀語速">
+          <select id="tts-rate-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full" title="調整朗讀語速">
             <option value="0.6">0.6x 很慢</option>
             <option value="0.75">0.75x 慢速</option>
             <option value="0.9" selected>0.9x 適中</option>
@@ -177,7 +177,7 @@
         </div>
 
         <!-- Level Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div class="flex flex-wrap items-center gap-1.5 pb-1">
           <span class="text-xs font-semibold text-slate-500 shrink-0">年級：</span><select id="learn-grade-select" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-800 shrink-0"><option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -207,7 +207,7 @@
           <button class="lvl-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0" data-lvl="6">L6 分科/GEPT高級 (1,006)</button>
         </div>
 
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100" id="az-bar">
+        <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-100" id="az-bar">
           <button class="az-btn px-2 py-1 rounded text-xs font-bold bg-indigo-100 text-indigo-700 shrink-0" data-az="ALL">ALL</button>
         </div>
       </div>
@@ -229,7 +229,7 @@
               <div class="flex items-center justify-between">
                 <span id="fc-level-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Level 1</span>
                 <div class="flex items-center gap-2">
-                  <button id="fc-speak-front" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-600" title="發音 (V)">
+                  <button id="fc-speak-front" type="button" class="hidden p-2 rounded-full hover:bg-slate-100 text-slate-600" title="發音">
                     <i data-lucide="volume-2" class="w-5 h-5"></i>
                   </button>
                   <button id="fc-star-front" type="button" class="p-2 rounded-full hover:bg-amber-50 text-slate-400" title="加入錯題/星號">
@@ -246,7 +246,7 @@
             <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-md p-6 sm:p-8 flex flex-col justify-between">
               <div class="flex items-center justify-between">
                 <span id="fc-level-badge-back" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 text-white">Level 1</span>
-                <button id="fc-speak-back" type="button" class="p-2 rounded-full hover:bg-white/20 text-white" title="發音 (V)">
+                <button id="fc-speak-back" type="button" class="hidden p-2 rounded-full hover:bg-white/20 text-white" title="發音">
                   <i data-lucide="volume-2" class="w-5 h-5"></i>
                 </button>
               </div>
@@ -959,7 +959,7 @@
               </button>
             </div>
           </div>
-          <textarea id="t-preview" rows="16" class="w-full flex-1 p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="點擊左側「生成無答案作業卷與線上作答連結」，系統將自動產生不含答案的題目與學生作答網址..."></textarea>
+          <textarea id="t-preview" rows="16" class="w-full flex-1 p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-mono leading-relaxed break-all whitespace-pre-wrap focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="點擊左側「生成無答案作業卷與線上作答連結」，系統將自動產生不含答案的題目與學生作答網址..."></textarea>
         </div>
       </div>
     </section>
@@ -1926,7 +1926,7 @@ function renderListView() {
           <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(v.pos)}</td>
           <td class="py-3 px-4 text-slate-700">${escapeHtml(v.zh)}</td>
           <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-            <button type="button" onclick="speakWord('${escapeAttr(v.w)}')" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">🔊</button>
+            
             <button type="button" onclick="toggleStar(${v.id})" class="p-1.5 rounded-lg hover:bg-amber-50 ${isS ? 'text-amber-500' : 'text-slate-300'}">★</button>
             <button type="button" onclick="toggleMaster(${v.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isM ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isM ? '已熟記' : '熟記'}</button>
           </td>
@@ -2012,7 +2012,7 @@ function renderGrammarAndPatterns() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${item.gept}</span>
             <span class="text-xs font-semibold text-slate-500">${escapeHtml(item.topic)}</span>
           </div>
-          <button id="gram-spk-${item.id}" type="button" onclick="speakWord('${escapeAttr(item.q.replace(/____/g, ' blank '))}')" class="text-xs text-slate-500 hover:text-indigo-600 font-medium">🔊 朗讀題目</button>
+          
         </div>
         <p class="font-bold text-slate-900 text-base">${idx + 1}. ${escapeHtml(item.q)}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2037,7 +2037,7 @@ function renderGrammarAndPatterns() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${p.grade} 年級</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700">GEPT ${p.gept}</span>
           </div>
-          <button type="button" onclick="speakWord('${escapeAttr(p.example)}')" class="text-xs text-indigo-600 font-semibold">🔊 朗讀例句</button>
+          
         </div>
         <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(p.title)}</h3>
         <p class="text-xs text-slate-600">意義：${escapeHtml(p.meaning)}</p>
@@ -2073,9 +2073,8 @@ window.checkGrammar = function(id, chosen) {
   const ok = chosen === item.ans;
   exp.className = `p-3.5 rounded-xl text-xs sm:text-sm ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
   const fullGramSentence = item.q.replace('____', item.opts[item.ans]);
-  const topSpk = document.getElementById(`gram-spk-${id}`);
-  if (topSpk) { topSpk.textContent = '🔊 朗讀完整句'; topSpk.setAttribute('onclick', `speakWord('${escapeAttr(fullGramSentence)}')`); }
-  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'} 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullGramSentence)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-indigo-700">🔊 朗讀完整正確句</button></div><div class="mt-1">訂正解釋：${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryGrammar('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
+  
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 答對了！' : '✗ 答錯了！'} 正解：(${String.fromCharCode(65 + item.ans)}) ${escapeHtml(item.opts[item.ans])}</strong></div><div class="mt-1">訂正解釋：${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryGrammar('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
 };
 
 
@@ -2108,7 +2107,7 @@ window.checkPattern = function(id, chosen) {
   const ok = chosen === item.ans;
   exp.className = `p-3 rounded-xl text-xs ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
   const fullPatSentence = item.q.replace('____', item.opts[item.ans]);
-  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong><button type="button" onclick="speakWord('${escapeAttr(fullPatSentence)}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-indigo-700">🔊 朗讀完整句</button></div><div class="mt-1">${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryPattern('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
+  exp.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><strong>${ok ? '✓ 正確！' : '✗ 正解為 ' + escapeHtml(item.opts[item.ans])}</strong></div><div class="mt-1">${escapeHtml(item.exp)}</div>${!ok ? `<button type="button" onclick="retryPattern('${id}')" class="mt-2 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">🔄 重新作答修正</button>` : ''}`;
 };
 
 document.getElementById('subtab-gram-quiz').addEventListener('click', () => {
@@ -2142,7 +2141,7 @@ function renderTranslation() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${t.gept}</span>
             <span class="text-xs font-bold text-slate-500">${t.dir}</span>
           </div>
-          <span class="text-[11px] text-slate-400">作答後可聽參考譯文朗讀</span>
+          <span class="text-[11px] text-slate-400">作答後可檢視參考譯文與解析</span>
         </div>
         <p class="font-bold text-slate-900 text-base">${i + 1}. ${escapeHtml(t.prompt)}</p>
         <p class="text-xs text-slate-500">關鍵提示：${escapeHtml(t.hint)}</p>
@@ -2153,7 +2152,7 @@ function renderTranslation() {
         <div id="trans-ans-${t.id}" class="hidden p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="font-bold text-indigo-900">參考譯文：${escapeHtml(t.ans)}</p>
-            <button type="button" onclick="speakWord('${escapeAttr(t.ans)}')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 shrink-0">🔊 朗讀參考答案</button>
+            
           </div>
           <p class="text-xs text-indigo-800">訂正解析：${escapeHtml(t.exp)}</p>
         </div>
@@ -2182,7 +2181,7 @@ function renderReadingAndListening() {
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${r.gept}</span>
             <h3 class="font-bold text-slate-900">${escapeHtml(r.title)}</h3>
           </div>
-          <button type="button" onclick="speakWord('${escapeAttr(r.passage)}', 0.9)" class="text-xs text-indigo-600 font-semibold">🔊 朗讀文章</button>
+          
         </div>
         <p class="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm sm:text-base leading-relaxed text-slate-800">${escapeHtml(r.passage)}</p>
         <div class="space-y-4">
@@ -2411,7 +2410,7 @@ function renderQuestion() {
   const optBox = document.getElementById('q-options'), spellBox = document.getElementById('q-spell-box'), spellIn = document.getElementById('q-spell-input');
 
   const qSpkBtn = document.getElementById('q-speak-btn');
-  if (qSpkBtn) qSpkBtn.classList.remove('hidden');
+  if (qSpkBtn) qSpkBtn.classList.toggle('hidden', quizConfig.qtype !== 'listen');
   if (quizConfig.qtype === 'en2zh') {
     pSub.textContent = '請選出正確中文釋義'; pMain.textContent = q.target.w; pHint.textContent = `詞性：${q.target.pos}`;
     optBox.classList.remove('hidden'); spellBox.classList.add('hidden');
@@ -2454,7 +2453,7 @@ document.getElementById('q-spell-form').addEventListener('submit', e => {
 function finalizeQuestion(ok, target, isRetry = false) {
   quizSession.answered = true;
   const q = quizSession.questions[quizSession.current];
-  const qSpkAfter = document.getElementById('q-speak-btn'); if (qSpkAfter) qSpkAfter.classList.remove('hidden');
+  const qSpkAfter = document.getElementById('q-speak-btn'); if (qSpkAfter) qSpkAfter.classList.toggle('hidden', quizConfig.qtype !== 'listen');
 
   if (!isRetry) {
     q.userOk = ok;
@@ -2543,7 +2542,7 @@ function finishQuiz() {
   const wrongBox = document.getElementById('res-wrong-box'), retryBtn = document.getElementById('btn-retry-mistakes');
   if (quizSession.wrongItems.length) {
     wrongBox.classList.remove('hidden'); retryBtn.classList.remove('hidden');
-    document.getElementById('res-wrong-list').innerHTML = quizSession.wrongItems.map(w => `<div class="py-2.5 flex items-center justify-between gap-2"><div><span class="font-bold text-slate-900">${escapeHtml(w.w)}</span> <span class="text-xs text-slate-500">${escapeHtml(w.pos)}</span> <span class="text-slate-700 ml-2">${escapeHtml(w.zh)}</span></div><button type="button" onclick="speakWord('${escapeAttr(w.w)}')" class="p-1.5 rounded-lg hover:bg-slate-100">🔊</button></div>`).join('');
+    document.getElementById('res-wrong-list').innerHTML = quizSession.wrongItems.map(w => `<div class="py-2.5 flex items-center justify-between gap-2"><div><span class="font-bold text-slate-900">${escapeHtml(w.w)}</span> <span class="text-xs text-slate-500">${escapeHtml(w.pos)}</span> <span class="text-slate-700 ml-2">${escapeHtml(w.zh)}</span></div></div>`).join('');
   } else { wrongBox.classList.add('hidden'); retryBtn.classList.add('hidden'); }
 }
 document.getElementById('btn-start-quiz').addEventListener('click', () => startQuiz());
@@ -2576,8 +2575,9 @@ function decodeAssignment(b64) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-function generateTeacherPaper() {
+async function generateTeacherPaper() {
   const student = document.getElementById('t-student').value.trim() || '同學';
+  const stuEmail = document.getElementById('t-email').value.trim();
   const grade = document.getElementById('t-grade').value;
   const gept = document.getElementById('t-gept').value;
   const mode = document.getElementById('t-source-mode').value;
@@ -2587,24 +2587,21 @@ function generateTeacherPaper() {
   const cTrans = Number(document.getElementById('t-cnt-trans').value) || 0;
 
   const items = [];
-  // 1. Vocab MC (prefer student mistakes & unmastered when mode === 'history')
   if (cVocab > 0) {
     let vPool = [];
     if (mode === 'history') {
       const mistakes = VOCAB.filter(v => state.starred[v.id]);
       const unmastered = getVocabForGrade(grade).filter(v => !state.mastered[v.id] && !state.starred[v.id]);
-      vPool = [...sampleArray(mistakes, Math.min(cVocab, mistakes.length)), ...sampleArray(unmastered, cVocab)];
+      vPool = [...sampleArray(mistakes, Math.min(cVocab, mistakes.length)), ...pickNonRepeating(unmastered, cVocab, 'asn_v_' + grade)];
     } else {
-      vPool = sampleArray(getVocabForGrade(grade), cVocab);
+      vPool = pickNonRepeating(getVocabForGrade(grade), cVocab, 'asn_v_' + grade);
     }
-    const picked = vPool.slice(0, cVocab);
-    picked.forEach(v => {
-      const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && Math.abs(x.lvl - v.lvl) <= 1), 3);
-      const choices = sampleArray([v, ...dist], 4);
+    vPool.slice(0, cVocab).forEach(v => {
+      const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && x.lvl === v.lvl && x.pos === v.pos), 3);
+      const dists = dist.length >= 3 ? dist : sampleArray(VOCAB.filter(x => x.id !== v.id && x.lvl === v.lvl), 3);
+      const choices = sampleArray([v, ...dists], 4);
       items.push({
-        kind: 'mc',
-        section: '單字選擇',
-        vocabId: v.id,
+        kind: 'mc', section: '單字選擇', vocabId: v.id,
         q: `${v.w} (${v.pos}) 的中文釋義為何？`,
         opts: choices.map(c => c.zh),
         ans: choices.findIndex(c => c.id === v.id),
@@ -2612,7 +2609,6 @@ function generateTeacherPaper() {
       });
     });
   }
-  // 2. Grammar MC
   if (cGram > 0) {
     let gPool = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!gPool.length) gPool = GRAMMAR_BANK;
@@ -2620,7 +2616,6 @@ function generateTeacherPaper() {
       items.push({ kind: 'mc', section: `文法選擇・${g.topic}`, q: g.q, opts: g.opts, ans: g.ans, exp: g.exp });
     });
   }
-  // 3. Pattern MC
   if (cPat > 0) {
     let pPool = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!pPool.length) pPool = PATTERN_BANK;
@@ -2628,7 +2623,6 @@ function generateTeacherPaper() {
       items.push({ kind: 'mc', section: `句型練習・${p.title}`, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp });
     });
   }
-  // 4. Translation
   if (cTrans > 0) {
     let tPool = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
     if (!tPool.length) tPool = TRANSLATION_BANK;
@@ -2637,9 +2631,16 @@ function generateTeacherPaper() {
     });
   }
 
+  // Generate clean 8-character short code
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let hwCode = '';
+  for (let i = 0; i < 8; i++) hwCode += chars[Math.floor(Math.random() * chars.length)];
+
   const asnObj = {
+    code: hwCode,
     title: `${student}・${GRADE_LABELS[grade] || grade} (GEPT ${gept}) 練習卷`,
     student,
+    studentEmail: stuEmail,
     gradeLabel: GRADE_LABELS[grade] || grade,
     gept,
     modeLabel: mode === 'history' ? '依學習紀錄弱點加強' : '依年級分級組卷',
@@ -2648,14 +2649,29 @@ function generateTeacherPaper() {
   };
   currentGeneratedAssignment = asnObj;
 
-  const baseUrl = window.location.origin + window.location.pathname;
-  const link = `${baseUrl}?assignment=${encodeAssignment(asnObj)}`;
+  // Save locally as instant fallback + save to Supabase `assignments` table for cross-device short links!
+  try { localStorage.setItem('mir_hw_' + hwCode, JSON.stringify(asnObj)); } catch (e) {}
+  let savedCloud = false;
+  if (sb) {
+    try {
+      const { error } = await sb.from('assignments').insert({
+        code: hwCode,
+        title: asnObj.title,
+        student_name: student,
+        student_email: stuEmail,
+        payload_json: asnObj
+      });
+      if (!error) savedCloud = true;
+    } catch (e) {}
+  }
 
-  // Email body contains NO ANSWERS — only clean questions + online auto-grade link!
+  const baseUrl = window.location.origin + window.location.pathname;
+  const link = `${baseUrl}?hw=${hwCode}`;
+
   const lines = [
     `【MIR英語家教全能教室・課後專屬練習卷】`,
     `同學：${student} ｜ 程度：${asnObj.gradeLabel}（GEPT ${gept}）`,
-    `組卷方式：${asnObj.modeLabel} ｜ 日期：${asnObj.date}`,
+    `組卷方式：${asnObj.modeLabel} ｜ 作業代碼：${hwCode} ｜ 日期：${asnObj.date}`,
     `----------------------------------------`,
     `★ 請點擊以下「線上作答連結」填寫題目，交卷後系統將自動對答評分並顯示完整答案解析：`,
     link,
@@ -2675,8 +2691,14 @@ function generateTeacherPaper() {
   lines.push(`— MIR英語家教全能教室`);
 
   document.getElementById('t-preview').value = lines.join('\n');
-  document.getElementById('t-link-status').classList.remove('hidden');
-  showToast(`已生成 ${items.length} 題無答案作業卷與線上作答連結`);
+  const statusEl = document.getElementById('t-link-status');
+  if (statusEl) {
+    statusEl.classList.remove('hidden');
+    statusEl.textContent = savedCloud
+      ? `✓ 已產生短網址作答連結（作業代碼 ${hwCode}，已同步雲端，學生跨裝置皆可開啟）`
+      : `⚠ 已產生短網址（${hwCode}）。若要讓學生跨裝置開啟，請先在 Supabase SQL Editor 建立 assignments 資料表。`;
+  }
+  showToast(savedCloud ? `已生成作業卷（代碼 ${hwCode}）` : `已生成短網址作業卷（代碼 ${hwCode}）`);
 }
 
 function openStudentAssignment(asnObj) {
@@ -2857,15 +2879,34 @@ if (saveContactBtn) {
 }
 
 // Auto-open assignment link if ?assignment=... is present
-function checkAssignmentUrlParam() {
+async function checkAssignmentUrlParam() {
   try {
     const params = new URLSearchParams(window.location.search);
+    const hwCode = (params.get('hw') || '').trim().toUpperCase();
+    if (hwCode) {
+      if (sb) {
+        try {
+          const { data, error } = await sb.from('assignments').select('payload_json').eq('code', hwCode).maybeSingle();
+          if (!error && data && data.payload_json && Array.isArray(data.payload_json.items)) {
+            openStudentAssignment(data.payload_json);
+            return;
+          }
+        } catch (e) {}
+      }
+      try {
+        const rawLocal = localStorage.getItem('mir_hw_' + hwCode);
+        if (rawLocal) {
+          const obj = JSON.parse(rawLocal);
+          if (obj && Array.isArray(obj.items)) { openStudentAssignment(obj); return; }
+        }
+      } catch (e) {}
+      showToast(`找不到作業代碼 ${hwCode}，請確認連結是否完整或洽詢老師`);
+      return;
+    }
     const raw = params.get('assignment');
     if (!raw) return;
     const obj = decodeAssignment(raw);
-    if (obj && Array.isArray(obj.items)) {
-      openStudentAssignment(obj);
-    }
+    if (obj && Array.isArray(obj.items)) openStudentAssignment(obj);
   } catch (e) {}
 }
 
@@ -2893,7 +2934,7 @@ function renderStatsView() {
   });
   const starred = VOCAB.filter(v => state.starred[v.id]);
   document.getElementById('mistakes-empty').classList.toggle('hidden', starred.length > 0);
-  document.getElementById('mistakes-list').innerHTML = starred.map(v => `<div class="py-3 flex items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mr-1">L${v.lvl}</span><span class="font-bold">${escapeHtml(v.w)}</span> <span class="text-xs text-slate-500">${escapeHtml(v.pos)}</span><p class="text-xs text-slate-600 mt-0.5">${escapeHtml(v.zh)}</p></div><div class="flex gap-1.5"><button type="button" onclick="speakWord('${escapeAttr(v.w)}')" class="p-1.5 rounded-lg hover:bg-slate-100">🔊</button><button type="button" onclick="toggleStar(${v.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs">移除</button></div></div>`).join('');
+  document.getElementById('mistakes-list').innerHTML = starred.map(v => `<div class="py-3 flex items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 mr-1">L${v.lvl}</span><span class="font-bold">${escapeHtml(v.w)}</span> <span class="text-xs text-slate-500">${escapeHtml(v.pos)}</span><p class="text-xs text-slate-600 mt-0.5">${escapeHtml(v.zh)}</p></div><div class="flex gap-1.5"><button type="button" onclick="toggleStar(${v.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs">移除</button></div></div>`).join('');
   document.getElementById('history-empty').classList.toggle('hidden', state.history.length > 0);
   document.getElementById('history-table').classList.toggle('hidden', state.history.length === 0);
   document.getElementById('history-tbody').innerHTML = state.history.map(h => `<tr><td class="py-2.5 px-3 text-slate-500">${escapeHtml(h.date)}</td><td class="py-2.5 px-3 font-medium">${escapeHtml(h.diff)}</td><td class="py-2.5 px-3">${escapeHtml(h.qtype)}</td><td class="py-2.5 px-3 font-semibold">${h.score} / ${h.total}</td><td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${h.acc >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${h.acc}%</span></td></tr>`).join('');
@@ -2993,79 +3034,98 @@ async function syncQuizRecordToCloud(rec) {
 
 async function loadAndRenderStudentRecords() {
   const srcEl = document.getElementById('stu-kpi-src');
+  const noteEl = document.getElementById('stu-source-note');
   if (srcEl) srcEl.textContent = '載入中…';
 
+  let cloudProfiles = [];
+  let cloudAttempts = [];
+  let cloudMastered = [];
+  let cloudError = null;
   let loadedFromCloud = false;
+
   if (sb) {
     try {
-      const [pRes, aRes, vRes] = await Promise.all([
-        sb.from('profiles').select('id,email,display_name,role,created_at').limit(200),
-        sb.from('quiz_attempts').select('id,user_id,student_name,diff_label,qtype_label,score,total,accuracy,created_at').order('created_at', { ascending: false }).limit(200),
-        sb.from('vocab_progress').select('user_id,mastered').eq('mastered', true).limit(2000)
-      ]);
-      if (!pRes.error && !aRes.error && (pRes.data?.length || aRes.data?.length)) {
-        const masteredByUid = {};
-        (vRes.data || []).forEach(r => {
-          masteredByUid[r.user_id] = (masteredByUid[r.user_id] || 0) + 1;
-        });
-        const attemptsByUid = {};
-        const normAttempts = (aRes.data || []).map(a => {
-          if (!attemptsByUid[a.user_id]) attemptsByUid[a.user_id] = [];
-          attemptsByUid[a.user_id].push(a);
-          const dt = a.created_at ? new Date(a.created_at).toLocaleString('zh-TW', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-          return {
-            date: dt,
-            student: a.student_name || '未命名學生',
-            diff: a.diff_label || '',
-            qtype: a.qtype_label || '',
-            score: a.score || 0,
-            total: a.total || 0,
-            acc: a.accuracy || 0
-          };
-        });
-        const normStudents = (pRes.data || []).map(p => {
-          const list = attemptsByUid[p.id] || [];
-          const avg = list.length ? Math.round(list.reduce((s, x) => s + (x.accuracy || 0), 0) / list.length) : 0;
-          return {
-            name: p.display_name || (p.email || '').split('@')[0] || '未命名學生',
-            email: (p.email && !p.email.endsWith('@line.local')) ? p.email : 'LINE 帳號（未綁定信箱）',
-            mastered: masteredByUid[p.id] || 0,
-            count: list.length,
-            avg
-          };
-        });
-        stuCache = { students: normStudents, attempts: normAttempts, source: 'cloud' };
-        loadedFromCloud = true;
-      }
+      const pRes = await sb.from('profiles').select('id,email,display_name,role,created_at').limit(500);
+      if (pRes.error) cloudError = pRes.error.message;
+      else cloudProfiles = pRes.data || [];
+    } catch (e) { cloudError = String(e); }
+
+    try {
+      const aRes = await sb.from('quiz_attempts').select('id,user_id,student_name,diff_label,qtype_label,score,total,accuracy,created_at').order('created_at', { ascending: false }).limit(500);
+      if (!aRes.error) cloudAttempts = aRes.data || [];
     } catch (e) {}
+
+    try {
+      const vRes = await sb.from('vocab_progress').select('user_id,mastered').eq('mastered', true).limit(3000);
+      if (!vRes.error) cloudMastered = vRes.data || [];
+    } catch (e) {}
+
+    if (!cloudError && (cloudProfiles.length > 0 || cloudAttempts.length > 0)) {
+      loadedFromCloud = true;
+    }
   }
 
-  if (!loadedFromCloud) {
-    // Fallback to local records saved on this browser
-    const localStudents = [];
-    const localAttempts = [];
-    const meName = (state.user && (state.user.displayName || state.user.name)) || '本機學習者';
-    const meEmail = getCanonicalEmail(state.user) || '本機紀錄（尚未同步雲端）';
+  if (loadedFromCloud) {
+    const masteredByUid = {};
+    cloudMastered.forEach(r => { masteredByUid[r.user_id] = (masteredByUid[r.user_id] || 0) + 1; });
+    const attemptsByUid = {};
+    const normAttempts = cloudAttempts.map(a => {
+      if (!attemptsByUid[a.user_id]) attemptsByUid[a.user_id] = [];
+      attemptsByUid[a.user_id].push(a);
+      const dt = a.created_at ? new Date(a.created_at).toLocaleString('zh-TW', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+      return {
+        date: dt,
+        student: a.student_name || '未命名學生',
+        diff: a.diff_label || '',
+        qtype: a.qtype_label || '',
+        score: a.score || 0,
+        total: a.total || 0,
+        acc: a.accuracy || 0
+      };
+    });
+    const normStudents = cloudProfiles.map(p => {
+      const list = attemptsByUid[p.id] || [];
+      const avg = list.length ? Math.round(list.reduce((s, x) => s + (x.accuracy || 0), 0) / list.length) : 0;
+      const cleanEmail = (p.email && !p.email.endsWith('@line.local')) ? p.email : '';
+      return {
+        name: p.display_name || (cleanEmail ? cleanEmail.split('@')[0] : '未命名學員'),
+        email: cleanEmail || '尚未填寫 Email',
+        mastered: masteredByUid[p.id] || 0,
+        count: list.length,
+        avg
+      };
+    });
+    // Also add any attempt user not yet in profiles
+    const knownNames = new Set(normStudents.map(s => s.name));
+    normAttempts.forEach(a => {
+      if (a.student && !knownNames.has(a.student)) {
+        knownNames.add(a.student);
+        normStudents.push({ name: a.student, email: '尚未填寫 Email', mastered: 0, count: 1, avg: a.acc || 0 });
+      }
+    });
+    stuCache = { students: normStudents, attempts: normAttempts, source: 'cloud' };
+    if (noteEl) noteEl.textContent = `✓ 已從 Supabase 雲端載入 ${normStudents.length} 位學員與 ${normAttempts.length} 筆作答紀錄。`;
+  } else {
+    // Graceful fallback: include current user + any local history so teacher never sees a blank broken screen
+    const meName = (state.user && (state.user.displayName || state.user.name)) || '本機帳號';
+    const meEmail = getCanonicalEmail(state.user) || '尚未填寫 Email';
     const mCount = Object.keys(state.mastered).length;
     const hList = state.history || [];
     const avg = hList.length ? Math.round(hList.reduce((s, x) => s + (x.acc || 0), 0) / hList.length) : 0;
-    localStudents.push({ name: meName, email: meEmail, mastered: mCount, count: hList.length, avg });
-    hList.forEach(h => {
-      localAttempts.push({
-        date: h.date || '',
-        student: meName,
-        diff: h.diff || '',
-        qtype: h.qtype || '',
-        score: h.score || 0,
-        total: h.total || 0,
-        acc: h.acc || 0
-      });
-    });
+    const localStudents = [{ name: meName, email: meEmail, mastered: mCount, count: hList.length, avg }];
+    const localAttempts = hList.map(h => ({
+      date: h.date || '', student: meName, diff: h.diff || '', qtype: h.qtype || '',
+      score: h.score || 0, total: h.total || 0, acc: h.acc || 0
+    }));
     stuCache = { students: localStudents, attempts: localAttempts, source: 'local' };
+    if (noteEl) {
+      noteEl.textContent = cloudError
+        ? `⚠ 雲端學員資料尚未開通讀取（請於 Supabase SQL Editor 執行老師 RLS 規則）。目前顯示本機紀錄。`
+        : `目前雲端尚無學生資料（學生登入或完成測驗後會自動寫入 profiles / quiz_attempts）。目前顯示本機紀錄。`;
+    }
   }
   renderStudentRecordsTable();
 }
-
 function renderStudentRecordsTable() {
   const q = ((document.getElementById('stu-search') || {}).value || '').trim().toLowerCase();
   const typeF = (document.getElementById('stu-type-filter') || {}).value || 'all';
