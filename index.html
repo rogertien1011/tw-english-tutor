@@ -1522,7 +1522,8 @@ function pickEnglishVoice(gender) {
       if (/natural|neural/i.test(n)) s += 100;
       if (/premium|enhanced|siri/i.test(n)) s += 80;
       if (/google/i.test(n)) s += 55;
-      if (/online/i.test(n)) s += 30;
+      if (v.localService) s += 25;
+      if (/online/i.test(n)) s += 15;
       if (/en[-_]US/i.test(v.lang)) s += 20;
       else if (/en[-_]GB/i.test(v.lang)) s += 15;
       if (targetPat.test(n)) s += 60;
@@ -1591,8 +1592,18 @@ function parseDialogueTurns(rawText, defaultGender) {
 
 function speakWord(wordStr, customRate = null) {
   try {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if (!('speechSynthesis' in window)) {
+      showToast('此瀏覽器不支援語音朗讀功能');
+      return;
+    }
+    const synth = window.speechSynthesis;
+    window._speechCancelled = false;
+    clearTimeout(window._speechTimer);
+    try { if (synth.paused) synth.resume(); } catch (e) {}
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch (e) {}
+    }
+
     const raw = String(wordStr || '').trim();
     if (!raw) return;
     // Only split on '/' for single vocabulary entries (no spaces), never truncate dialogue sentences
@@ -1601,29 +1612,22 @@ function speakWord(wordStr, customRate = null) {
     const finalRate = (customRate !== null && customRate <= 0.82) ? Math.max(0.5, baseRate * 0.82) : baseRate;
     const turns = raw.includes(' ') ? parseDialogueTurns(cleaned, ttsPrefs.gender) : [{ text: cleaned, gender: ttsPrefs.gender }];
 
-    // Build sentence-level queue with natural intonation (rising pitch on ?, lively on !, realistic pauses)
     const queue = [];
-    turns.forEach((turn, tIdx) => {
+    turns.forEach((turn) => {
       const parts = String(turn.text).match(/[^.!?]+[.!?]*/g) || [turn.text];
-      parts.map(p => p.trim()).filter(Boolean).forEach((sent, sIdx) => {
-        queue.push({
-          text: sent,
-          gender: turn.gender,
-          isEndOfTurn: sIdx === parts.map(p => p.trim()).filter(Boolean).length - 1,
-          isLastTurn: tIdx === turns.length - 1
-        });
-      });
+      const cleanParts = parts.map(p => p.trim()).filter(Boolean);
+      cleanParts.forEach((sent) => queue.push({ text: sent, gender: turn.gender }));
     });
+    if (!queue.length) queue.push({ text: cleaned, gender: ttsPrefs.gender });
 
-    const playStep = (idx) => {
-      if (idx >= queue.length || window._speechCancelled) return;
-      const step = queue[idx];
+    // Queue all utterances directly within the user gesture (critical for iOS Safari & Chrome!)
+    window._activeUtters = [];
+    queue.forEach((step) => {
       const utter = new SpeechSynthesisUtterance(step.text);
       const picked = pickEnglishVoice(step.gender);
       utter.lang = (picked.voice && picked.voice.lang) || 'en-US';
       if (picked.voice) utter.voice = picked.voice;
 
-      // Subtle, natural conversational prosody
       let p = picked.pitchFallback;
       let r = finalRate;
       if (/\?$/.test(step.text)) {
@@ -1636,18 +1640,26 @@ function speakWord(wordStr, customRate = null) {
       utter.rate = r;
       utter.volume = 1.0;
 
-      utter.onend = () => {
-        if (!window._speechCancelled && idx + 1 < queue.length) {
-          const gap = step.isEndOfTurn ? 380 : 150;
-          window._speechTimer = setTimeout(() => playStep(idx + 1), gap);
-        }
+      // Safety fallback: if a selected voice fails silently/errors, retry with default browser English voice
+      utter.onerror = (ev) => {
+        if (window._speechCancelled || (ev && ev.error === 'canceled') || (ev && ev.error === 'interrupted')) return;
+        try {
+          const fb = new SpeechSynthesisUtterance(step.text);
+          fb.lang = 'en-US';
+          fb.rate = r;
+          fb.pitch = step.gender === 'male' ? 0.85 : 1.08;
+          fb.volume = 1.0;
+          synth.speak(fb);
+        } catch (e2) {}
       };
-      window.speechSynthesis.speak(utter);
-    };
-    window._speechCancelled = false;
-    clearTimeout(window._speechTimer);
-    playStep(0);
-  } catch (e) {}
+      // Hold reference so Chrome GC does not drop queued utterances mid-dialogue
+      window._activeUtters.push(utter);
+      synth.speak(utter);
+    });
+    try { if (synth.paused) synth.resume(); } catch (e) {}
+  } catch (e) {
+    showToast('語音播放發生錯誤，請確認裝置未靜音');
+  }
 }
 
 function stopSpeech() {
