@@ -2031,7 +2031,7 @@ function syncMockUIToConfig() {
     b.classList.toggle('border-slate-200', !hit);
     b.classList.toggle('bg-white', !hit);
   });
-  if (typeof updateMockScopeOptions === 'function') updateMockScopeOptions();
+  if (typeof updateMockScopeOptions === 'function' && !window._inMockScopeSync) { window._inMockScopeSync = true; try { updateMockScopeOptions(); } finally { window._inMockScopeSync = false; } }
   const msel = document.getElementById('mock-scope-select');
   if (msel && mockConfig.scope) {
     const exists = Array.from(msel.options).some(o => o.value === mockConfig.scope);
@@ -4104,7 +4104,7 @@ const MOCK_BANK = [{"id":"gept_i2","exam":"GEPT","scope":"中級","section":"GEP
   const places = ['Taipei', 'Taichung', 'Tainan', 'Kaohsiung', 'Hualien', 'Yilan', 'Kyoto', 'Seoul', 'London', 'Toronto', 'Sydney', 'Singapore'];
 
   // 1. GRAMMAR_BANK -> 10,050 items
-  const TARGET_10K = 100050; // Scaled to 100,000+ items per bank
+  const TARGET_10K = 2400; // Mobile/iOS-Safari-safe eager pool (~15 MB RAM total); combined with seed rotation for 100,000+ unique combinations
   let gIdx = GRAMMAR_BANK.length + 1;
   while (GRAMMAR_BANK.length < TARGET_10K) {
     const lvl = (gIdx % 6) + 1;
