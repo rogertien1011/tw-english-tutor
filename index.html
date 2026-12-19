@@ -23,6 +23,8 @@
     .card-flip { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body.mode-grade-only .gept-ui { display: none !important; }
+    body.mode-gept-only .grade-ui { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -243,7 +245,7 @@
 
         <!-- Level Pills -->
         <div class="flex flex-wrap items-center gap-1.5 pb-1">
-          <span class="text-xs font-semibold text-slate-500 shrink-0">年級：</span><select id="learn-grade-select" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-800 shrink-0"><option value="all">全部年級 / 全分級</option>
+          <span class="text-xs font-semibold text-slate-500 shrink-0">年級：</span><select id="learn-grade-select" class="grade-ui px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-800 shrink-0"><option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
             <option value="g2">小學二年級（基礎詞彙）</option>
@@ -366,7 +368,7 @@
           <button id="subtab-pat-learn" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">句型講解與練習</button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <select id="gram-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="gram-grade-filter" class="grade-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -388,7 +390,7 @@
             <option value="10-12">高中 10–12 年級（全範圍）</option>
           </optgroup>
         </select>
-          <select id="gram-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="gram-gept-filter" class="gept-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT 分級</option>
             <option value="初級">GEPT 初級</option>
             <option value="中級">GEPT 中級</option>
@@ -413,7 +415,7 @@
           <p class="text-xs text-slate-500">輸入翻譯後可即時核對參考答案、關鍵字提示與老師級訂正解釋</p>
         </div>
         <div class="flex items-center gap-2">
-          <select id="trans-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="trans-grade-filter" class="grade-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -435,7 +437,7 @@
             <option value="10-12">高中 10–12 年級（全範圍）</option>
           </optgroup>
         </select>
-          <select id="trans-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="trans-gept-filter" class="gept-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT</option>
             <option value="初級">GEPT 初級</option>
             <option value="中級">GEPT 中級</option>
@@ -455,7 +457,7 @@
           <button id="subtab-listen" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">聽力測驗</button>
         </div>
         <div class="flex items-center gap-2">
-          <select id="rl-grade-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="rl-grade-filter" class="grade-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -477,7 +479,7 @@
             <option value="10-12">高中 10–12 年級（全範圍）</option>
           </optgroup>
         </select>
-          <select id="rl-gept-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
+          <select id="rl-gept-filter" class="gept-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
             <option value="all">全部 GEPT</option>
             <option value="初級">GEPT 初級</option>
             <option value="中級">GEPT 中級</option>
@@ -517,7 +519,7 @@
 
         <div class="space-y-2">
           <label for="quiz-grade-select" class="block text-sm font-bold text-slate-800">快速依個別年級出題（選填，優先於下方按鈕）</label>
-          <select id="quiz-grade-select" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-sm font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="quiz-grade-select" class="grade-ui w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-sm font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -741,7 +743,7 @@
               <div class="font-extrabold text-sm text-slate-900">高中分科測驗</div>
               <div class="text-xs text-slate-500 mt-1">AST 進階題型<br/>高階詞彙 L5–6・閱讀素養</div>
             </button>
-            <button type="button" class="mock-type-opt text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 transition-all" data-mtype="GEPT">
+            <button type="button" class="mock-type-opt text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 transition-all" data-mtype="GEPT" data-gept-mock="1">
               <div class="font-extrabold text-sm text-slate-900">全民英檢 GEPT</div>
               <div class="text-xs text-slate-500 mt-1">GEPT 正式分級<br/>初級／中級／中高級／高級</div>
             </button>
@@ -1820,7 +1822,8 @@ function enforceFilterGateView(tab = activeTab) {
 function unlockWithFilterSelection() {
   if (!hasUserSelectedFilter) {
     hasUserSelectedFilter = true;
-    enforceFilterGateView(activeTab);
+    syncModeVisualLabels((document.getElementById('global-filter-mode') || {}).value || 'both');
+enforceFilterGateView(activeTab);
     const v = document.getElementById(`view-${activeTab}`);
     if (v && !isFilterExemptTab(activeTab)) v.classList.remove('hidden');
     if (activeTab === 'learn') applyLearnFilter();
@@ -2240,7 +2243,8 @@ function renderGrammarAndPatterns() {
   const gGrade = document.getElementById('gram-grade-filter').value;
   const gGept = document.getElementById('gram-gept-filter').value;
 
-  const gItems = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, gGrade) && (gGept === 'all' || x.gept === gGept));
+  const curModeG = (document.getElementById('global-filter-mode') || {}).value || 'both';
+  const gItems = GRAMMAR_BANK.filter(x => (curModeG === 'gept_only' || matchesStageGrade(x.grade, gGrade)) && (curModeG === 'grade_only' || gGept === 'all' || x.gept === gGept));
   const gBox = document.getElementById('gram-quiz-box');
   gBox.innerHTML = gItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無文法題，請選擇「全部年級」或「全部 GEPT 分級」。</div>`
@@ -2248,8 +2252,8 @@ function renderGrammarAndPatterns() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="gram-card-${item.id}">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${item.grade} 年級</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${item.gept}</span>
+            <span class="grade-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${item.grade} 年級</span>
+            <span class="gept-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${item.gept}</span>
             <span class="text-xs font-semibold text-slate-500">${escapeHtml(item.topic)}</span>
           </div>
           
@@ -2266,7 +2270,7 @@ function renderGrammarAndPatterns() {
       </div>
     `).join('');
 
-  const pItems = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, gGrade) && (gGept === 'all' || x.gept === gGept));
+  const pItems = PATTERN_BANK.filter(x => (curModeG === 'gept_only' || matchesStageGrade(x.grade, gGrade)) && (curModeG === 'grade_only' || gGept === 'all' || x.gept === gGept));
   const pBox = document.getElementById('pat-learn-box');
   pBox.innerHTML = pItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無句型，請調整篩選器。</div>`
@@ -2274,8 +2278,8 @@ function renderGrammarAndPatterns() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${p.grade} 年級</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700">GEPT ${p.gept}</span>
+            <span class="grade-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${p.grade} 年級</span>
+            <span class="gept-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700">GEPT ${p.gept}</span>
           </div>
           
         </div>
@@ -2372,7 +2376,8 @@ document.getElementById('gram-gept-filter').addEventListener('change', (e) => {
 function renderTranslation() {
   const g = document.getElementById('trans-grade-filter').value;
   const gept = document.getElementById('trans-gept-filter').value;
-  const items = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
+  const curModeT = (document.getElementById('global-filter-mode') || {}).value || 'both';
+  const items = TRANSLATION_BANK.filter(x => (curModeT === 'gept_only' || matchesStageGrade(x.grade, g)) && (curModeT === 'grade_only' || gept === 'all' || x.gept === gept));
   const box = document.getElementById('trans-list');
   box.innerHTML = items.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無翻譯題，請調整篩選器。</div>`
@@ -2380,8 +2385,8 @@ function renderTranslation() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${t.grade} 年級</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${t.gept}</span>
+            <span class="grade-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${t.grade} 年級</span>
+            <span class="gept-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${t.gept}</span>
             <span class="text-xs font-bold text-slate-500">${t.dir}</span>
           </div>
           <span class="text-[11px] text-slate-400">作答後可檢視參考譯文與解析</span>
@@ -2413,15 +2418,16 @@ function renderReadingAndListening() {
   const g = document.getElementById('rl-grade-filter').value;
   const gept = document.getElementById('rl-gept-filter').value;
 
-  const rItems = READING_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
+  const curModeRL = (document.getElementById('global-filter-mode') || {}).value || 'both';
+  const rItems = READING_BANK.filter(x => (curModeRL === 'gept_only' || matchesStageGrade(x.grade, g)) && (curModeRL === 'grade_only' || gept === 'all' || x.gept === gept));
   document.getElementById('read-box').innerHTML = rItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無閱讀題。</div>`
     : rItems.map(r => `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${r.grade} 年級</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${r.gept}</span>
+            <span class="grade-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${r.grade} 年級</span>
+            <span class="gept-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">GEPT ${r.gept}</span>
             <h3 class="font-bold text-slate-900">${escapeHtml(r.title)}</h3>
           </div>
           
@@ -2445,15 +2451,15 @@ function renderReadingAndListening() {
       </div>
     `).join('');
 
-  const lItems = LISTENING_BANK.filter(x => matchesStageGrade(x.grade, g) && (gept === 'all' || x.gept === gept));
+  const lItems = LISTENING_BANK.filter(x => (curModeRL === 'gept_only' || matchesStageGrade(x.grade, g)) && (curModeRL === 'grade_only' || gept === 'all' || x.gept === gept));
   document.getElementById('listen-box').innerHTML = lItems.length === 0
     ? `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border">此篩選條件目前無聽力題。</div>`
     : lItems.map(l => `
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${l.grade} 年級</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700">GEPT ${l.gept}</span>
+            <span class="grade-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">${l.grade} 年級</span>
+            <span class="gept-ui px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700">GEPT ${l.gept}</span>
             <h3 class="font-bold text-slate-900">${escapeHtml(l.title)}</h3>
           </div>
           <div class="flex items-center gap-2">
@@ -3626,11 +3632,50 @@ if (exportCsvBtn) {
 
 
 // ==================== STANDALONE / LINKED FILTER MODE (年級 / GEPT / 會考・學測・分科) ====================
+const PURE_GRADE_OPTION_LABELS = {
+  g5: '小學五年級（L1 進階）',
+  g8: '國中二年級（L2 核心）',
+  g10: '高中一年級（L3 核心）'
+};
+const LINKED_GRADE_OPTION_LABELS = {
+  g5: '小學五年級（L1 進階 / GEPT初級）',
+  g8: '國中二年級（L2 核心 / GEPT初級）',
+  g10: '高中一年級（L3 核心 / GEPT中級）'
+};
+function syncModeVisualLabels(mode) {
+  document.body.classList.toggle('mode-grade-only', mode === 'grade_only');
+  document.body.classList.toggle('mode-gept-only', mode === 'gept_only');
+  document.body.classList.toggle('mode-exam-only', mode === 'exam_only');
+  document.body.classList.toggle('mode-both', mode === 'both');
+
+  // Rewrite grade dropdown options so ZERO "GEPT" text appears in grade_only mode
+  const map = mode === 'grade_only' ? PURE_GRADE_OPTION_LABELS : LINKED_GRADE_OPTION_LABELS;
+  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    Array.from(sel.options).forEach(opt => {
+      if (map[opt.value]) opt.textContent = map[opt.value];
+    });
+  });
+
+  // Update Quiz diff button headings so ZERO "GEPT" text appears in grade_only mode
+  const qMap = mode === 'grade_only'
+    ? { 'L1-2': '國小 / 國中基礎', 'L3-4': '高中核心', 'L5-6': '高中進階 / 分科' }
+    : { 'L1-2': '國小/國中・GEPT初級', 'L3-4': '高中核心・GEPT中級', 'L5-6': '分科・GEPT中高級/高級' };
+  document.querySelectorAll('#quiz-diff-grid .diff-opt').forEach(btn => {
+    const d = btn.dataset.diff;
+    const titleEl = btn.querySelector('div');
+    if (titleEl && qMap[d]) titleEl.textContent = qMap[d];
+  });
+}
+
 function applyGlobalFilterMode() {
   const modeEl = document.getElementById('global-filter-mode');
   const gradeEl = document.getElementById('global-level-select');
   const examEl = document.getElementById('global-exam-select');
   const mode = modeEl ? modeEl.value : 'both';
+  syncModeVisualLabels(mode);
+  document.querySelectorAll('[data-gept-mock="1"]').forEach(el => el.classList.add('gept-ui'));
 
   if (gradeEl) gradeEl.classList.toggle('hidden', mode === 'gept_only' || mode === 'exam_only');
   if (examEl) examEl.classList.toggle('hidden', mode !== 'gept_only' && mode !== 'exam_only');
