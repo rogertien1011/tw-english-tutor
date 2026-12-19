@@ -1398,7 +1398,8 @@ function resolveUserRole(email) {
   return TEACHER_EMAILS.includes(e) ? 'teacher' : 'student';
 }
 function isTeacherUser() {
-  return !!(state.user && (state.user.role === 'teacher' || resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher'));
+  if (!state.user) return false;
+  return resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher';
 }
 
 const STORAGE_KEY = 'tw_tutor_vocab_state_v2';
@@ -1610,11 +1611,17 @@ async function handleLineOAuthCallback() {
       body: { code, redirect_uri: redirectUri }
     });
     if (error || !data || !data.profile) throw (error || new Error('LINE 驗證失敗'));
-    const savedContact = (state.user && state.user.contactEmail) || '';
-    const savedCustomName = (state.user && state.user.displayName) || '';
+    const incomingUid = data.profile.userId || '';
+    const incomingEmail = ((data.user && data.user.email) || `line_${incomingUid}@line.local`).trim().toLowerCase();
+    const isSameLineAccount = !!(state.user && state.user.provider === 'line' && incomingUid && state.user.lineUserId === incomingUid);
+    const savedContact = isSameLineAccount ? (state.user.contactEmail || '') : '';
+    const savedCustomName = isSameLineAccount ? (state.user.displayName || '') : '';
+    const isExactTeacher = resolveUserRole(incomingEmail) === 'teacher' || resolveUserRole(savedContact) === 'teacher';
     state.user = {
-      email: (data.user && data.user.email) || `line_${data.profile.userId}@line.local`,
+      email: incomingEmail,
       provider: 'line',
+      lineUserId: incomingUid,
+      role: isExactTeacher ? 'teacher' : 'student',
       name: savedCustomName || data.profile.displayName || 'LINE 用戶',
       displayName: savedCustomName || data.profile.displayName || 'LINE 用戶',
       contactEmail: savedContact
@@ -1655,7 +1662,7 @@ function updateHeaderStats() {
   const btnQuizEmail = document.getElementById('btn-send-this-result');
 
   if (state.user) {
-    state.user.role = (resolveUserRole(state.user.email) === 'teacher' || resolveUserRole(state.user.contactEmail) === 'teacher') ? 'teacher' : 'student';
+    state.user.role = isTeacherUser() ? 'teacher' : 'student';
     const isT = isTeacherUser();
     const isLineSynthetic = (state.user.email || '').endsWith('@line.local');
     const roleTag = isT ? '【老師】' : '';
@@ -1804,6 +1811,7 @@ const hdrLogoutBtn = document.getElementById('btn-hdr-logout');
 if (hdrLogoutBtn) {
   hdrLogoutBtn.addEventListener('click', () => {
     state.user = null;
+    localStorage.removeItem('mir_last_contact_email');
     saveState();
     syncAuthGate();
     showToast('已登出帳號');
