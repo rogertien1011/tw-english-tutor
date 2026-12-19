@@ -506,7 +506,7 @@
       <div id="rl-tts-bar" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <span class="font-bold text-indigo-900 flex items-center gap-1.5"><i data-lucide="volume-2" class="w-4 h-4 text-indigo-600"></i> 聽力朗讀設定（自動依對話角色切換男／女聲）</span>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="tts-gender-select" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="選擇朗讀者聲音">
+          <select id="tts-gender-select" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs" title="單人旁白／預設聲音（對話會自動切換男／女聲）">
             <option value="female">👩 女聲</option>
             <option value="male">👨 男聲</option>
           </select>
@@ -1585,16 +1585,36 @@ function speakWord(wordStr, customRate = null) {
     const finalRate = (customRate !== null && customRate <= 0.82) ? Math.max(0.5, baseRate * 0.82) : baseRate;
     const turns = raw.includes(' ') ? parseDialogueTurns(cleaned, ttsPrefs.gender) : [{ text: cleaned, gender: ttsPrefs.gender }];
 
-    turns.forEach((turn, idx) => {
+    const playTurn = (idx) => {
+      if (idx >= turns.length || window._speechCancelled) return;
+      const turn = turns[idx];
       const utter = new SpeechSynthesisUtterance(turn.text);
       utter.lang = 'en-US';
       utter.rate = finalRate;
       const picked = pickEnglishVoice(turn.gender);
       if (picked.voice) utter.voice = picked.voice;
       utter.pitch = picked.pitchFallback;
+      utter.onend = () => {
+        if (!window._speechCancelled && idx + 1 < turns.length) {
+          window._speechTimer = setTimeout(() => playTurn(idx + 1), 280);
+        }
+      };
       window.speechSynthesis.speak(utter);
-    });
+    };
+    window._speechCancelled = false;
+    clearTimeout(window._speechTimer);
+    playTurn(0);
   } catch (e) {}
+}
+
+function stopSpeech() {
+  window._speechCancelled = true;
+  clearTimeout(window._speechTimer);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+}
+
+function isDialogueScript(text) {
+  return parseDialogueTurns(String(text || ''), 'female').length >= 2;
 }
 
 // Preload voices list on supported browsers
@@ -2589,8 +2609,10 @@ function renderReadingAndListening() {
             <h3 class="font-bold text-slate-900">${escapeHtml(l.title)}</h3>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="speakWord('${escapeAttr(l.script)}', 0.78)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">🐢 慢速播放</button>
-            <button type="button" onclick="speakWord('${escapeAttr(l.script)}', 0.95)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">🔊 正常播放</button>
+            ${isDialogueScript(l.script) ? '<span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">男女對話</span>' : '<span class="px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">單人朗讀</span>'}
+            <button type="button" onclick="speakWord('${escapeAttr(l.script)}', 0.78)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">${isDialogueScript(l.script) ? '🐢 慢速對話' : '🐢 慢速播放'}</button>
+            <button type="button" onclick="speakWord('${escapeAttr(l.script)}', 0.95)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">${isDialogueScript(l.script) ? '🎧 播放男女對話' : '🔊 播放音檔'}</button>
+            <button type="button" onclick="stopSpeech()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">■ 停止</button>
           </div>
         </div>
         <p class="font-bold text-sm text-slate-900">${escapeHtml(l.q)}</p>
@@ -4325,10 +4347,10 @@ const MOCK_BANK = [{"id":"gept_i2","exam":"GEPT","scope":"中級","section":"GEP
     const subj = subjects[lIdx % subjects.length];
     const plc = places[(lIdx * 7) % places.length];
     const script = lvl <= 2
-      ? `Hello from ${plc}. I am ${subj}. Remember the word ${target.w}.`
+      ? `Girl: Hi, what did you learn in ${plc} today? Boy: I learned the word ${target.w}!`
       : lvl <= 4
-      ? `Announcement in ${plc}: ${subj} will focus on ${target.w} during today's session. Please review ${target.w} carefully.`
-      : `Good afternoon from ${plc}. In this briefing, ${subj} cautions that overlooking ${target.w} may undermine strategic outcomes across the organization.`;
+      ? `Man: Did you hear what ${subj} said in ${plc}? Woman: Yes, we need to pay close attention to ${target.w} during today's session.`
+      : `Woman: What is your main concern about the ${plc} briefing? Man: As ${subj} warned, overlooking ${target.w} could seriously undermine our long-term strategy.`;
     const { rot, ans } = rotateOpts([shortZh(target.zh), shortZh(dists[0].zh), shortZh(dists[1].zh), shortZh(dists[2].zh)], shortZh(target.zh), lIdx);
     LISTENING_BANK.push({
       id: `l10k_${lIdx}`,
@@ -4555,7 +4577,7 @@ document.getElementById('btn-start-mock').addEventListener('click', () => {
     <div id="mock-card-${i}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 transition-all">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">第 ${i+1} 題・${escapeHtml(formatSectionForMode(q.section, q))}</span>
-        ${q.script ? `<button type="button" onclick="speakWord('${escapeAttr(q.script)}', 0.9)" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">🔊 播放聽力題音檔</button>` : ''}
+        ${q.script ? `<div class="flex flex-wrap items-center gap-2"><button type="button" onclick="speakWord('${escapeAttr(q.script)}', 0.9)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">${isDialogueScript(q.script) ? '🎧 播放男女對話' : '🔊 播放聽力題音檔'}</button><button type="button" onclick="speakWord('${escapeAttr(q.script)}', 0.78)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🐢 慢速</button><button type="button" onclick="stopSpeech()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">■ 停止</button></div>` : ''}
       </div>
       ${q.passage ? `<div class="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm leading-relaxed text-slate-800">${escapeHtml(q.passage)}</div>` : ''}
       <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(q.q)}</p>
