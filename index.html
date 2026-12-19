@@ -1509,19 +1509,35 @@ function saveTtsPrefs() {
 function pickEnglishVoice(gender) {
   try {
     const voices = window.speechSynthesis.getVoices() || [];
-    const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang));
-    if (!enVoices.length) return { voice: null, pitchFallback: gender === 'male' ? 0.85 : 1.08 };
-    const malePat = /(david|mark|alex|daniel|fred|aaron|tom|guy|ryan|eric|jacob|andrew|brian|christopher|george|oliver|william|james|thomas|male)/i;
-    const femalePat = /(samantha|zira|victoria|karen|susan|tessa|ava|allison|joanna|aria|jenny|libby|natasha|sonia|emma|clara|female|google us english)/i;
+    const badPat = /(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|organ|pipe|trinoids|whisper|zarvox|jester|superstar|wobble)/i;
+    const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang) && !badPat.test(v.name));
+    if (!enVoices.length) return { voice: null, pitchFallback: gender === 'male' ? 0.84 : 1.10, isNeural: false };
+
+    const malePat = /(andrew|brian|guy|ryan|christopher|eric|jacob|david|mark|alex|daniel|aaron|evan|tom|george|oliver|william|james|thomas|male|arthur|gordon|liam|connor)/i;
+    const femalePat = /(aria|jenny|ava|sonia|libby|natasha|emma|clara|samantha|nicky|zira|victoria|karen|susan|tessa|allison|joanna|michelle|sarah|female|google us english|google uk english female)/i;
     const targetPat = gender === 'male' ? malePat : femalePat;
-    // Prefer en-US matching gender, then any en-* matching gender
-    const exact = enVoices.find(v => /en[-_]US/i.test(v.lang) && targetPat.test(v.name))
-      || enVoices.find(v => targetPat.test(v.name));
-    if (exact) return { voice: exact, pitchFallback: 1.0 };
-    // Fallback if device only has one voice gender
-    return { voice: enVoices.find(v => /en[-_]US/i.test(v.lang)) || enVoices[0], pitchFallback: gender === 'male' ? 0.82 : 1.12 };
+    const qualityScore = (v) => {
+      const n = v.name || '';
+      let s = 0;
+      if (/natural|neural/i.test(n)) s += 100;
+      if (/premium|enhanced|siri/i.test(n)) s += 80;
+      if (/google/i.test(n)) s += 55;
+      if (/online/i.test(n)) s += 30;
+      if (/en[-_]US/i.test(v.lang)) s += 20;
+      else if (/en[-_]GB/i.test(v.lang)) s += 15;
+      if (targetPat.test(n)) s += 60;
+      return s;
+    };
+
+    const genderMatches = enVoices.filter(v => targetPat.test(v.name));
+    const pool = genderMatches.length ? genderMatches : enVoices;
+    const best = pool.slice().sort((a, b) => qualityScore(b) - qualityScore(a))[0];
+    const isNeural = /natural|neural|premium|enhanced|siri|google/i.test(best.name || '');
+    const matchedGender = targetPat.test(best.name || '');
+    const pitchFallback = matchedGender ? (isNeural ? 1.0 : (gender === 'male' ? 0.94 : 1.04)) : (gender === 'male' ? 0.80 : 1.12);
+    return { voice: best, pitchFallback, isNeural };
   } catch (e) {
-    return { voice: null, pitchFallback: gender === 'male' ? 0.85 : 1.08 };
+    return { voice: null, pitchFallback: gender === 'male' ? 0.84 : 1.10, isNeural: false };
   }
 }
 
@@ -1585,25 +1601,52 @@ function speakWord(wordStr, customRate = null) {
     const finalRate = (customRate !== null && customRate <= 0.82) ? Math.max(0.5, baseRate * 0.82) : baseRate;
     const turns = raw.includes(' ') ? parseDialogueTurns(cleaned, ttsPrefs.gender) : [{ text: cleaned, gender: ttsPrefs.gender }];
 
-    const playTurn = (idx) => {
-      if (idx >= turns.length || window._speechCancelled) return;
-      const turn = turns[idx];
-      const utter = new SpeechSynthesisUtterance(turn.text);
-      utter.lang = 'en-US';
-      utter.rate = finalRate;
-      const picked = pickEnglishVoice(turn.gender);
+    // Build sentence-level queue with natural intonation (rising pitch on ?, lively on !, realistic pauses)
+    const queue = [];
+    turns.forEach((turn, tIdx) => {
+      const parts = String(turn.text).match(/[^.!?]+[.!?]*/g) || [turn.text];
+      parts.map(p => p.trim()).filter(Boolean).forEach((sent, sIdx) => {
+        queue.push({
+          text: sent,
+          gender: turn.gender,
+          isEndOfTurn: sIdx === parts.map(p => p.trim()).filter(Boolean).length - 1,
+          isLastTurn: tIdx === turns.length - 1
+        });
+      });
+    });
+
+    const playStep = (idx) => {
+      if (idx >= queue.length || window._speechCancelled) return;
+      const step = queue[idx];
+      const utter = new SpeechSynthesisUtterance(step.text);
+      const picked = pickEnglishVoice(step.gender);
+      utter.lang = (picked.voice && picked.voice.lang) || 'en-US';
       if (picked.voice) utter.voice = picked.voice;
-      utter.pitch = picked.pitchFallback;
+
+      // Subtle, natural conversational prosody
+      let p = picked.pitchFallback;
+      let r = finalRate;
+      if (/\?$/.test(step.text)) {
+        p = Math.min(1.25, p + (picked.isNeural ? 0.04 : 0.07));
+        r = Math.min(1.35, r * 1.02);
+      } else if (/!$/.test(step.text)) {
+        p = Math.min(1.22, p + (picked.isNeural ? 0.03 : 0.05));
+      }
+      utter.pitch = p;
+      utter.rate = r;
+      utter.volume = 1.0;
+
       utter.onend = () => {
-        if (!window._speechCancelled && idx + 1 < turns.length) {
-          window._speechTimer = setTimeout(() => playTurn(idx + 1), 280);
+        if (!window._speechCancelled && idx + 1 < queue.length) {
+          const gap = step.isEndOfTurn ? 380 : 150;
+          window._speechTimer = setTimeout(() => playStep(idx + 1), gap);
         }
       };
       window.speechSynthesis.speak(utter);
     };
     window._speechCancelled = false;
     clearTimeout(window._speechTimer);
-    playTurn(0);
+    playStep(0);
   } catch (e) {}
 }
 
