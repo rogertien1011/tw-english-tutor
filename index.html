@@ -1657,8 +1657,17 @@ function speakWord(wordStr, customRate = null) {
       synth.speak(utter);
     });
     try { if (synth.paused) synth.resume(); } catch (e) {}
+    const isLineWV = /Line\//i.test(navigator.userAgent || '');
+    const vCount = (synth.getVoices && synth.getVoices().length) || 0;
+    if (isLineWV) {
+      showToast('正在播放…若無聲音，請點右下角改用 Safari / Chrome 開啟');
+    } else if (vCount === 0) {
+      showToast('正在載入語音…若無聲音請再按一次或檢查系統音量');
+    } else {
+      showToast(queue.length >= 2 ? '🎧 播放男女對話中…' : '🔊 播放音檔中…');
+    }
   } catch (e) {
-    showToast('語音播放發生錯誤，請確認裝置未靜音');
+    showToast('語音播放錯誤：' + (e && e.message ? e.message : e));
   }
 }
 
@@ -4178,7 +4187,7 @@ function formatSectionForMode(sec, item) {
 }
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\r?\n/g,' '); }
 
 
 // ==================== MOCK EXAM MODULE (模擬考中心) ====================
