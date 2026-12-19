@@ -1295,6 +1295,9 @@
         <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
           儲存並進入教室
         </button>
+        <button id="btn-force-email-logout" type="button" class="w-full py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold text-xs">
+          登出並切換其他帳號
+        </button>
       </form>
     </div>
   </div>
@@ -1529,6 +1532,9 @@ function syncAuthGate() {
     if (closeBtn) closeBtn.classList.remove('hidden');
     if (loadBox) loadBox.classList.add('hidden');
     if (formBox) formBox.classList.add('hidden');
+    if (typeof needsRealEmailPrompt === 'function' && needsRealEmailPrompt()) {
+      checkForceEmailModal();
+    }
   } else {
     modal.classList.remove('hidden');
     if (closeBtn) closeBtn.classList.add('hidden');
@@ -1574,7 +1580,7 @@ async function handleLineOAuthCallback() {
     saveState();
     window.history.replaceState({}, document.title, window.location.pathname);
     syncAuthGate();
-    if (needsRealEmailPrompt()) { checkForceEmailModal(); } else { upsertProfileToCloud(); openUsageGuide(false); }
+    await syncExistingLineProfileAndEnforceEmail(true);
     showToast(`歡迎回來，${state.user.displayName || state.user.name}！`);
   } catch (ex) {
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -1770,6 +1776,11 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 // ==================== TAB NAVIGATION ====================
 let activeTab = 'learn';
 function switchTab(tab) {
+  if (state.user && typeof needsRealEmailPrompt === 'function' && needsRealEmailPrompt()) {
+    checkForceEmailModal();
+    showToast('請先填寫常用 Email 才能繼續使用教室功能');
+    return;
+  }
   if ((tab === 'teacher' || tab === 'students') && !isTeacherUser()) {
     showToast('此功能僅限老師權限帳號使用');
     return;
@@ -3300,13 +3311,18 @@ if (stuTypeSel) stuTypeSel.addEventListener('change', renderStudentRecordsTable)
 
 
 // ==================== LINE MANDATORY EMAIL + STUDENT ROSTER ====================
+function isValidRealEmail(v) {
+  const s = (v || '').trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && !s.endsWith('@line.local');
+}
+
 function needsRealEmailPrompt() {
   if (!state.user) return false;
+  if (isTeacherUser()) return false;
   const email = (state.user.email || '').trim().toLowerCase();
   const contact = (state.user.contactEmail || '').trim().toLowerCase();
-  const isSynthetic = !email || email.endsWith('@line.local');
-  const hasRealContact = contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !contact.endsWith('@line.local');
-  return isSynthetic && !hasRealContact;
+  const isLineUser = state.user.provider === 'line' || !email || email.endsWith('@line.local');
+  return isLineUser && !isValidRealEmail(contact) && !isValidRealEmail(email);
 }
 
 function checkForceEmailModal() {
@@ -3314,28 +3330,78 @@ function checkForceEmailModal() {
   if (!modal) return;
   if (state.user && needsRealEmailPrompt()) {
     const nIn = document.getElementById('force-name-input');
-    if (nIn) nIn.value = state.user.displayName || state.user.name || '';
+    const eIn = document.getElementById('force-email-input');
+    if (nIn && !nIn.value) nIn.value = state.user.displayName || state.user.name || '';
+    if (eIn && !eIn.value && isValidRealEmail(state.user.contactEmail)) eIn.value = state.user.contactEmail;
     modal.classList.remove('hidden');
   } else {
     modal.classList.add('hidden');
   }
 }
 
+async function syncExistingLineProfileAndEnforceEmail(showGuideAfter = false) {
+  if (!state.user) return;
+  if (needsRealEmailPrompt() && sb) {
+    try {
+      const { data: sessionData } = await sb.auth.getSession();
+      const uid = sessionData && sessionData.session && sessionData.session.user && sessionData.session.user.id;
+      if (uid) {
+        const { data: prof } = await sb.from('profiles').select('email,display_name').eq('id', uid).maybeSingle();
+        if (prof && isValidRealEmail(prof.email)) {
+          state.user.contactEmail = prof.email.trim().toLowerCase();
+          if (prof.display_name && !state.user.displayName) {
+            state.user.displayName = prof.display_name;
+            state.user.name = prof.display_name;
+          }
+          mergeProgressByEmail(state.user.contactEmail);
+          saveState();
+          updateHeaderStats();
+        }
+      }
+    } catch (e) {}
+  }
+  if (needsRealEmailPrompt()) {
+    checkForceEmailModal();
+  } else {
+    const modal = document.getElementById('force-email-modal');
+    if (modal) modal.classList.add('hidden');
+    await upsertProfileToCloud();
+    if (showGuideAfter) openUsageGuide(false);
+  }
+}
+
 async function upsertProfileToCloud() {
   try {
-    if (!sb || !state.user) return;
+    if (!sb || !state.user) return { ok: false, error: '未連線 Supabase' };
     const { data: sessionData } = await sb.auth.getSession();
     const uid = sessionData && sessionData.session && sessionData.session.user && sessionData.session.user.id;
-    if (!uid) return;
+    if (!uid) return { ok: false, error: '找不到登入 Session' };
     const displayName = (state.user.displayName || state.user.name || '').trim();
     const realEmail = getCanonicalEmail(state.user) || state.user.email || '';
-    await sb.from('profiles').upsert({
+    const { error } = await sb.from('profiles').upsert({
       id: uid,
       email: realEmail,
       display_name: displayName || realEmail,
       role: isTeacherUser() ? 'teacher' : 'student'
     }, { onConflict: 'id' });
-  } catch (e) {}
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+const forceLogoutBtn = document.getElementById('btn-force-email-logout');
+if (forceLogoutBtn) {
+  forceLogoutBtn.addEventListener('click', async () => {
+    try { if (sb) await sb.auth.signOut(); } catch (e) {}
+    state.user = null;
+    saveState();
+    document.getElementById('force-email-modal').classList.add('hidden');
+    syncAuthGate();
+    updateHeaderStats();
+    showToast('已登出帳號，請重新選擇登入方式');
+  });
 }
 
 const forceEmailForm = document.getElementById('force-email-form');
@@ -3356,11 +3422,16 @@ if (forceEmailForm) {
       if (nameVal) { state.user.displayName = nameVal; state.user.name = nameVal; }
       mergeProgressByEmail(emailVal);
       saveState();
-      await upsertProfileToCloud();
+      const res = await upsertProfileToCloud();
+      if (!res.ok) {
+        showToast(`信箱已存於本機（雲端同步提示：${res.error}）`);
+      } else {
+        showToast(`已儲存信箱並加入學員名冊：${emailVal}`);
+      }
     }
     document.getElementById('force-email-modal').classList.add('hidden');
+    updateHeaderStats();
     openUsageGuide(false);
-    showToast(`已儲存信箱並加入學員名冊：${emailVal}`);
   });
 }
 
@@ -4106,7 +4177,11 @@ updateHeaderStats();
 updateMockScopeOptions();
 applyLearnFilter();
 syncAuthGate();
-handleLineOAuthCallback();
+if (new URLSearchParams(window.location.search).has('code')) {
+  handleLineOAuthCallback();
+} else if (state.user) {
+  syncExistingLineProfileAndEnforceEmail(false);
+}
 if (window.lucide) window.lucide.createIcons();
 </script>
 </body>
