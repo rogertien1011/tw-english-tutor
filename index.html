@@ -978,9 +978,9 @@
                 <option value="grade">依指定年級與 GEPT 分級隨機組卷</option>
               </select>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">年級程度</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="grade-ui">
+                <label class="block text-xs font-bold text-slate-700 mb-1">年級程度（連動上方篩選）</label>
                 <select id="t-grade" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
                   <option value="g1">小學一年級</option>
                   <option value="g2">小學二年級</option>
@@ -999,8 +999,8 @@
                   <option value="10-12">高中 10–12 年級</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">GEPT 分級</label>
+              <div class="gept-ui">
+                <label class="block text-xs font-bold text-slate-700 mb-1">GEPT 分級（連動上方篩選）</label>
                 <select id="t-gept" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
                   <option value="初級">初級</option>
                   <option value="中級" selected>中級</option>
@@ -1868,7 +1868,7 @@ if (mockScopeEl) {
       const revGept = { '初級': 'GEPT_E', '中級': 'GEPT_I', '中高級': 'GEPT_HI', '高級': 'GEPT_A' };
       const exSel = document.getElementById('global-exam-select');
       if (exSel && revGept[sc]) exSel.value = revGept[sc];
-      ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+      ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter', 't-gept'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = sc;
       });
     } else if (mockConfig.mtype === 'CAP') {
@@ -2052,14 +2052,14 @@ function syncAllGradeSelectors(val) {
   const modeEl = document.getElementById('global-filter-mode');
   const mode = modeEl ? modeEl.value : 'both';
 
-  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select'].forEach(id => {
+  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select', 't-grade'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = val;
   });
 
   // In 'both' mode, keep GEPT dropdowns linked to the selected grade; in 'grade_only', keep them at 'all'
   const geptTarget = (mode === 'both') ? (GRADE_TO_GEPT_MAP[val] || 'all') : 'all';
-  ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+  ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter', 't-gept'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = geptTarget;
   });
@@ -2937,6 +2937,7 @@ function decodeAssignment(b64) {
 async function generateTeacherPaper() {
   const student = document.getElementById('t-student').value.trim() || '同學';
   const stuEmail = document.getElementById('t-email').value.trim();
+  const filterMode = (document.getElementById('global-filter-mode') || {}).value || 'both';
   const grade = document.getElementById('t-grade').value;
   const gept = document.getElementById('t-gept').value;
   const mode = document.getElementById('t-source-mode').value;
@@ -2945,15 +2946,30 @@ async function generateTeacherPaper() {
   const cPat = Number(document.getElementById('t-cnt-pat').value) || 0;
   const cTrans = Number(document.getElementById('t-cnt-trans').value) || 0;
 
+  const getTeacherVocabPool = () => {
+    if (filterMode === 'gept_only') {
+      const lvlRange = gept === '初級' ? [1, 2] : gept === '中級' ? [3, 4] : gept === '中高級' ? [5, 5] : [6, 6];
+      return VOCAB.filter(v => v.lvl >= lvlRange[0] && v.lvl <= lvlRange[1]);
+    }
+    return getVocabForGrade(grade);
+  };
+  const matchTeacherBank = (x) => {
+    if (filterMode === 'grade_only' || filterMode === 'exam_only') return matchesStageGrade(x.grade, grade);
+    if (filterMode === 'gept_only') return x.gept === gept;
+    return matchesStageGrade(x.grade, grade) && x.gept === gept;
+  };
+  const teacherKeyTag = filterMode === 'gept_only' ? ('gept_' + gept) : (filterMode === 'grade_only' ? ('g_' + grade) : (grade + '_' + gept));
+
   const items = [];
   if (cVocab > 0) {
     let vPool = [];
+    const baseV = getTeacherVocabPool();
     if (mode === 'history') {
       const mistakes = VOCAB.filter(v => state.starred[v.id]);
-      const unmastered = getVocabForGrade(grade).filter(v => !state.mastered[v.id] && !state.starred[v.id]);
-      vPool = [...sampleArray(mistakes, Math.min(cVocab, mistakes.length)), ...pickNonRepeating(unmastered, cVocab, 'asn_v_' + grade)];
+      const unmastered = baseV.filter(v => !state.mastered[v.id] && !state.starred[v.id]);
+      vPool = [...sampleArray(mistakes, Math.min(cVocab, mistakes.length)), ...pickNonRepeating(unmastered, cVocab, 'asn_v_' + teacherKeyTag)];
     } else {
-      vPool = pickNonRepeating(getVocabForGrade(grade), cVocab, 'asn_v_' + grade);
+      vPool = pickNonRepeating(baseV, cVocab, 'asn_v_' + teacherKeyTag);
     }
     vPool.slice(0, cVocab).forEach(v => {
       const dist = sampleArray(VOCAB.filter(x => x.id !== v.id && x.lvl === v.lvl && x.pos === v.pos), 3);
@@ -2969,21 +2985,24 @@ async function generateTeacherPaper() {
     });
   }
   if (cGram > 0) {
-    let gPool = GRAMMAR_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
+    let gPool = GRAMMAR_BANK.filter(matchTeacherBank);
+    if (!gPool.length) gPool = GRAMMAR_BANK.filter(x => filterMode === 'gept_only' ? x.gept === gept : matchesStageGrade(x.grade, grade));
     if (!gPool.length) gPool = GRAMMAR_BANK;
     pickNonRepeating(gPool, Math.min(cGram, gPool.length), 'asn_g_' + grade).forEach(g => {
       items.push({ kind: 'mc', section: `文法選擇・${g.topic}`, q: g.q, opts: g.opts, ans: g.ans, exp: g.exp });
     });
   }
   if (cPat > 0) {
-    let pPool = PATTERN_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
+    let pPool = PATTERN_BANK.filter(matchTeacherBank);
+    if (!pPool.length) pPool = PATTERN_BANK.filter(x => filterMode === 'gept_only' ? x.gept === gept : matchesStageGrade(x.grade, grade));
     if (!pPool.length) pPool = PATTERN_BANK;
     pickNonRepeating(pPool, Math.min(cPat, pPool.length), 'asn_p_' + grade).forEach(p => {
       items.push({ kind: 'mc', section: `句型練習・${p.title}`, q: p.q, opts: p.opts, ans: p.ans, exp: p.exp });
     });
   }
   if (cTrans > 0) {
-    let tPool = TRANSLATION_BANK.filter(x => matchesStageGrade(x.grade, grade) || x.gept === gept);
+    let tPool = TRANSLATION_BANK.filter(matchTeacherBank);
+    if (!tPool.length) tPool = TRANSLATION_BANK.filter(x => filterMode === 'gept_only' ? x.gept === gept : matchesStageGrade(x.grade, grade));
     if (!tPool.length) tPool = TRANSLATION_BANK;
     pickNonRepeating(tPool, Math.min(cTrans, tPool.length), 'asn_t_' + grade).forEach(t => {
       items.push({ kind: 'trans', section: `翻譯練習 (${t.dir})`, q: t.prompt, hint: t.hint, ansText: t.ans, exp: t.exp });
@@ -3029,7 +3048,7 @@ async function generateTeacherPaper() {
 
   const lines = [
     `【MIR英語家教全能教室・課後專屬練習卷】`,
-    `同學：${student} ｜ 程度：${asnObj.gradeLabel}（GEPT ${gept}）`,
+    `同學：${student} ｜ 程度：${filterMode === 'gept_only' ? ('GEPT ' + gept) : (filterMode === 'grade_only' || filterMode === 'exam_only' ? asnObj.gradeLabel : (asnObj.gradeLabel + '（GEPT ' + gept + '）'))}`,
     `組卷方式：${asnObj.modeLabel} ｜ 作業代碼：${hwCode} ｜ 日期：${asnObj.date}`,
     `----------------------------------------`,
     `★ 請點擊以下「線上作答連結」填寫題目，交卷後系統將自動對答評分並顯示完整答案解析：`,
@@ -3782,6 +3801,15 @@ function syncModeVisualLabels(mode) {
     : { 'L1-2': '國小/國中・GEPT初級', 'L3-4': '高中核心・GEPT中級', 'L5-6': '分科・GEPT中高級/高級' };
   const qdLbl = document.getElementById('quiz-diff-label');
   if (qdLbl) qdLbl.textContent = mode === 'grade_only' ? '1. 選擇程度（年級範圍）' : (mode === 'gept_only' ? '1. 選擇 GEPT 分級' : '1. 選擇程度／GEPT 分級');
+  const tSrcSel = document.getElementById('t-source-mode');
+  if (tSrcSel) {
+    const gradeOpt = Array.from(tSrcSel.options).find(o => o.value === 'grade');
+    if (gradeOpt) {
+      gradeOpt.textContent = mode === 'grade_only'
+        ? '依上方篩選年級隨機組卷'
+        : (mode === 'gept_only' ? '依上方篩選 GEPT 分級隨機組卷' : '依上方篩選條件（年級／GEPT／大考）隨機組卷');
+    }
+  }
   document.querySelectorAll('#quiz-diff-grid .diff-opt').forEach(btn => {
     const d = btn.dataset.diff;
     const titleEl = btn.querySelector('div');
@@ -3836,7 +3864,7 @@ function applyGlobalFilterMode() {
     enforceFilterGateView(activeTab);
   } else if (mode === 'grade_only') {
     // Reset GEPT dropdowns to 'all' so ONLY school grade filters
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter', 't-gept'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = 'all';
     });
     if (gradeEl && gradeEl.value) syncAllGradeSelectors(gradeEl.value);
@@ -3854,12 +3882,12 @@ function syncFromGlobalExam(examVal) {
   const labelMap = { CAP: '國中教育會考', GSAT: '大學學測', AST: '高中分科測驗', GEPT_E: 'GEPT 初級', GEPT_I: 'GEPT 中級', GEPT_HI: 'GEPT 中高級', GEPT_A: 'GEPT 高級' };
 
   const setAllGrades = (v) => {
-    ['learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select'].forEach(id => {
+    ['learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select', 't-grade'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = v;
     });
   };
   const setAllGepts = (v) => {
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter', 't-gept'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = v;
     });
   };
