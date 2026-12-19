@@ -163,6 +163,7 @@
           <option value="GEPT_A">GEPT 高級</option>
         </select>
         <select id="global-level-select" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-900 font-semibold text-xs max-w-full">
+          <option value="" selected disabled>— 請先選擇年級 / 程度 —</option>
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -192,8 +193,32 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
+    <!-- Initial Filter Gate (shown after login until user selects a filter) -->
+    <section id="filter-gate-card" class="max-w-xl mx-auto mt-6 bg-white rounded-3xl border border-indigo-100 shadow-sm p-8 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+        <i data-lucide="sliders-horizontal" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">請先選擇學習程度篩選條件</h2>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        為提供符合程度的教材與測驗，請先在上方「篩選模式」選擇<br class="hidden sm:inline" />
+        <strong>年級（1–12 年級）</strong>、<strong>GEPT 分級</strong> 或 <strong>大考（會考／學測／分科）</strong>，<br class="hidden sm:inline" />
+        選定後才會顯示對應的單字、文法、翻譯、閱讀聽力與題型內容。
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-2">
+        <button id="btn-gate-pick-grade" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
+          選擇年級 / 程度
+        </button>
+        <button id="btn-gate-pick-gept" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">
+          切換僅依 GEPT 分級
+        </button>
+        <button id="btn-gate-pick-exam" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">
+          切換僅依大考
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== TAB 1: LEARN (VOCAB) ==================== -->
-    <section id="view-learn" class="space-y-5">
+    <section id="view-learn" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row gap-3">
           <div class="relative flex-1">
@@ -1774,6 +1799,39 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 });
 
 // ==================== TAB NAVIGATION ====================
+let hasUserSelectedFilter = false;
+function isFilterExemptTab(tab) {
+  return tab === 'students' || tab === 'teacher' || tab === 'assignment';
+}
+function enforceFilterGateView(tab = activeTab) {
+  const gate = document.getElementById('filter-gate-card');
+  const learningTabs = ['learn', 'grammar', 'translation', 'reading', 'quiz', 'mock', 'stats'];
+  if (!hasUserSelectedFilter && !isFilterExemptTab(tab)) {
+    if (gate) gate.classList.remove('hidden');
+    learningTabs.forEach(t => {
+      const v = document.getElementById(`view-${t}`);
+      if (v) v.classList.add('hidden');
+    });
+    return true; // gated
+  }
+  if (gate) gate.classList.add('hidden');
+  return false;
+}
+function unlockWithFilterSelection() {
+  if (!hasUserSelectedFilter) {
+    hasUserSelectedFilter = true;
+    enforceFilterGateView(activeTab);
+    const v = document.getElementById(`view-${activeTab}`);
+    if (v && !isFilterExemptTab(activeTab)) v.classList.remove('hidden');
+    if (activeTab === 'learn') applyLearnFilter();
+    if (activeTab === 'grammar') renderGrammarAndPatterns();
+    if (activeTab === 'translation') renderTranslation();
+    if (activeTab === 'reading') renderReadingAndListening();
+    if (activeTab === 'stats') renderStatsView();
+    if (activeTab === 'mock') updateMockScopeOptions();
+  }
+}
+
 let activeTab = 'learn';
 function switchTab(tab) {
   if (state.user && typeof needsRealEmailPrompt === 'function' && needsRealEmailPrompt()) {
@@ -1808,14 +1866,16 @@ function switchTab(tab) {
       }
     }
   });
-  if (tab === 'stats') renderStatsView();
-  if (tab === 'grammar') renderGrammarAndPatterns();
-  if (tab === 'translation') renderTranslation();
-  if (tab === 'reading') renderReadingAndListening();
-  if (tab === 'quiz') updateHeaderStats();
-  if (tab === 'mock') updateMockScopeOptions();
   if (tab === 'students') loadAndRenderStudentRecords();
   if (tab === 'teacher') loadAndPopulateTeacherRoster();
+  if (!enforceFilterGateView(tab)) {
+    if (tab === 'stats') renderStatsView();
+    if (tab === 'grammar') renderGrammarAndPatterns();
+    if (tab === 'translation') renderTranslation();
+    if (tab === 'reading') renderReadingAndListening();
+    if (tab === 'quiz') updateHeaderStats();
+    if (tab === 'mock') updateMockScopeOptions();
+  }
   if (typeof syncMobileDrawerActive === 'function') syncMobileDrawerActive(tab);
 }
 const TAB_LABELS = {
@@ -1868,6 +1928,8 @@ document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
 
 // Global Level Sync
 function syncAllGradeSelectors(val) {
+  if (!val) return;
+  unlockWithFilterSelection();
   ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = val;
@@ -1883,6 +1945,8 @@ function syncAllGradeSelectors(val) {
 document.getElementById('global-level-select').addEventListener('change', (e) => syncAllGradeSelectors(e.target.value));
 const lgs = document.getElementById('learn-grade-select');
 if (lgs) lgs.addEventListener('change', (e) => {
+  if (!e.target.value) return;
+  unlockWithFilterSelection();
   learnFilter.grade = e.target.value;
   learnFilter.lvl = 'all';
   document.getElementById('global-level-select').value = e.target.value;
@@ -3504,19 +3568,23 @@ function applyGlobalFilterMode() {
   if (mode === 'gept_only' && examEl) {
     // Show only GEPT options in examEl
     examEl.innerHTML = `
+      <option value="" selected disabled>— 請選擇 GEPT 分級 —</option>
       <option value="GEPT_E">GEPT 初級</option>
       <option value="GEPT_I">GEPT 中級</option>
       <option value="GEPT_HI">GEPT 中高級</option>
       <option value="GEPT_A">GEPT 高級</option>
     `;
-    syncFromGlobalExam(examEl.value);
+    hasUserSelectedFilter = false;
+    enforceFilterGateView(activeTab);
   } else if (mode === 'exam_only' && examEl) {
     examEl.innerHTML = `
+      <option value="" selected disabled>— 請選擇大考類別 —</option>
       <option value="CAP">國中教育會考 (CAP)</option>
       <option value="GSAT">大學學測 (GSAT)</option>
       <option value="AST">高中分科測驗 (AST)</option>
     `;
-    syncFromGlobalExam(examEl.value);
+    hasUserSelectedFilter = false;
+    enforceFilterGateView(activeTab);
   } else if (mode === 'grade_only') {
     // Reset GEPT dropdowns to 'all' so ONLY school grade filters
     ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
@@ -3529,6 +3597,8 @@ function applyGlobalFilterMode() {
 }
 
 function syncFromGlobalExam(examVal) {
+  if (!examVal) return;
+  unlockWithFilterSelection();
   const geptMap = { GEPT_E: '初級', GEPT_I: '中級', GEPT_HI: '中高級', GEPT_A: '高級' };
   const labelMap = { CAP: '國中教育會考', GSAT: '大學學測', AST: '高中分科測驗', GEPT_E: 'GEPT 初級', GEPT_I: 'GEPT 中級', GEPT_HI: 'GEPT 中高級', GEPT_A: 'GEPT 高級' };
 
@@ -4175,7 +4245,28 @@ document.getElementById('btn-mock-back').addEventListener('click', () => {
 loadState();
 updateHeaderStats();
 updateMockScopeOptions();
-applyLearnFilter();
+const gateGradeBtn = document.getElementById('btn-gate-pick-grade');
+if (gateGradeBtn) gateGradeBtn.addEventListener('click', () => {
+  const modeEl = document.getElementById('global-filter-mode');
+  if (modeEl) { modeEl.value = 'both'; applyGlobalFilterMode(); }
+  const gEl = document.getElementById('global-level-select');
+  if (gEl) { gEl.focus(); gEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+const gateGeptBtn = document.getElementById('btn-gate-pick-gept');
+if (gateGeptBtn) gateGeptBtn.addEventListener('click', () => {
+  const modeEl = document.getElementById('global-filter-mode');
+  if (modeEl) { modeEl.value = 'gept_only'; applyGlobalFilterMode(); }
+  const eEl = document.getElementById('global-exam-select');
+  if (eEl) { eEl.focus(); eEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+const gateExamBtn = document.getElementById('btn-gate-pick-exam');
+if (gateExamBtn) gateExamBtn.addEventListener('click', () => {
+  const modeEl = document.getElementById('global-filter-mode');
+  if (modeEl) { modeEl.value = 'exam_only'; applyGlobalFilterMode(); }
+  const eEl = document.getElementById('global-exam-select');
+  if (eEl) { eEl.focus(); eEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+enforceFilterGateView(activeTab);
 syncAuthGate();
 if (new URLSearchParams(window.location.search).has('code')) {
   handleLineOAuthCallback();
