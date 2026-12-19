@@ -243,8 +243,23 @@
           </div>
         </div>
 
-        <!-- Level Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 pb-1">
+        <!-- Per-Module Resume / Restart Bar (replaces duplicate grade/level selector) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+          <div class="text-xs font-semibold text-indigo-900 flex items-center gap-1.5">
+            <i data-lucide="bookmark-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <span id="resume-label-learn">前次進度：第 1 張</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="resumeModuleProgress('learn')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+              ▶ 接續前次學習進度
+            </button>
+            <button type="button" onclick="restartModuleProgress('learn')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
+              ↺ 重新開始學習
+            </button>
+          </div>
+        </div>
+        <!-- Level Pills (hidden; controlled strictly by top global filter bar) -->
+        <div class="hidden flex-wrap items-center gap-1.5 pb-1">
           <span class="text-xs font-semibold text-slate-500 shrink-0">年級：</span><select id="learn-grade-select" class="grade-ui px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-800 shrink-0"><option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
             <option value="g1">小學一年級（基礎啟蒙）</option>
@@ -351,7 +366,7 @@
           </div>
           <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm text-slate-600">
             <span id="list-page-info">顯示 0–0 筆</span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2"><span id="resume-label-grammar" class="text-xs font-semibold text-indigo-700"></span><button type="button" onclick="resumeModuleProgress('grammar')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">▶ 接續前次學習進度</button><button type="button" onclick="restartModuleProgress('grammar')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">↺ 重新開始學習</button></div><div class="hidden flex items-center gap-2">
               <button id="list-prev" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40">上一頁</button>
               <button id="list-next" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40">下一頁</button>
             </div>
@@ -414,7 +429,7 @@
           <h2 class="text-lg font-bold text-slate-900">中翻英 / 英翻中互動練習</h2>
           <p class="text-xs text-slate-500">輸入翻譯後可即時核對參考答案、關鍵字提示與老師級訂正解釋</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2"><span id="resume-label-translation" class="text-xs font-semibold text-indigo-700"></span><button type="button" onclick="resumeModuleProgress('translation')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">▶ 接續前次學習進度</button><button type="button" onclick="restartModuleProgress('translation')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">↺ 重新開始學習</button></div><div class="hidden flex items-center gap-2">
           <select id="trans-grade-filter" class="grade-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
@@ -456,7 +471,7 @@
           <button id="subtab-read" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">閱讀測驗</button>
           <button id="subtab-listen" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">聽力測驗</button>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2"><span id="resume-label-reading" class="text-xs font-semibold text-indigo-700"></span><button type="button" onclick="resumeModuleProgress('reading')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">▶ 接續前次學習進度</button><button type="button" onclick="restartModuleProgress('reading')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">↺ 重新開始學習</button></div><div class="hidden flex items-center gap-2">
           <select id="rl-grade-filter" class="grade-ui px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-medium">
           <option value="all">全部年級 / 全分級</option>
           <optgroup label="── 依個別年級（1–12 年級）──">
@@ -1823,6 +1838,7 @@ function unlockWithFilterSelection() {
   if (!hasUserSelectedFilter) {
     hasUserSelectedFilter = true;
     syncModeVisualLabels((document.getElementById('global-filter-mode') || {}).value || 'both');
+if (typeof updateResumeLabels === 'function') updateResumeLabels();
 enforceFilterGateView(activeTab);
     const v = document.getElementById(`view-${activeTab}`);
     if (v && !isFilterExemptTab(activeTab)) v.classList.remove('hidden');
@@ -3775,6 +3791,98 @@ const gModeSel = document.getElementById('global-filter-mode');
 if (gModeSel) gModeSel.addEventListener('change', applyGlobalFilterMode);
 const gExamSel = document.getElementById('global-exam-select');
 if (gExamSel) gExamSel.addEventListener('change', (e) => syncFromGlobalExam(e.target.value));
+
+// ==================== PER-MODULE RESUME / RESTART PROGRESS ====================
+function getResumeStorageKey() {
+  const u = (typeof getCanonicalEmail === 'function' && getCanonicalEmail(state.user)) || (state.user && state.user.email) || 'guest';
+  return 'mir_resume_v1_' + u;
+}
+function loadResumeMap() {
+  try { return JSON.parse(localStorage.getItem(getResumeStorageKey()) || '{}') || {}; } catch (e) { return {}; }
+}
+function saveResumeMap(map) {
+  try { localStorage.setItem(getResumeStorageKey(), JSON.stringify(map)); } catch (e) {}
+}
+function saveModuleCheckpoint(mod, idxOrScroll) {
+  const map = loadResumeMap();
+  map[mod] = { val: idxOrScroll, at: Date.now() };
+  saveResumeMap(map);
+  updateResumeLabels();
+}
+function updateResumeLabels() {
+  const map = loadResumeMap();
+  const lEl = document.getElementById('resume-label-learn');
+  if (lEl) {
+    const saved = map.learn && Number.isFinite(map.learn.val) ? map.learn.val : 0;
+    lEl.textContent = saved > 0 ? `前次進度：第 ${saved + 1} 張` : '前次進度：尚未開始（將從第 1 張開始）';
+  }
+  ['grammar', 'translation', 'reading'].forEach(m => {
+    const el = document.getElementById(`resume-label-${m}`);
+    if (!el) return;
+    const saved = map[m] && map[m].val ? true : false;
+    el.textContent = saved ? '已保留前次瀏覽位置' : '';
+  });
+}
+function resumeModuleProgress(mod) {
+  const map = loadResumeMap();
+  if (mod === 'learn') {
+    const savedIdx = (map.learn && Number.isFinite(map.learn.val)) ? map.learn.val : 0;
+    fcIndex = Math.min(Math.max(0, savedIdx), Math.max(0, filteredVocab.length - 1));
+    fcFlipped = false;
+    renderFlashcard();
+    showToast(`已接續前次進度：第 ${fcIndex + 1} 張`);
+    return;
+  }
+  const y = (map[mod] && Number.isFinite(map[mod].val)) ? map[mod].val : 0;
+  if (y > 0) {
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    showToast('已接續前次學習位置');
+  } else {
+    showToast('目前尚無前次進度，將從第 1 題開始');
+  }
+}
+function restartModuleProgress(mod) {
+  const map = loadResumeMap();
+  delete map[mod];
+  saveResumeMap(map);
+  if (mod === 'learn') {
+    fcIndex = 0;
+    fcFlipped = false;
+    renderFlashcard();
+    showToast('單字學習已重設，從第 1 張重新開始');
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Clear seen history for this module category so fresh questions appear
+    try {
+      const seenKey = 'mir_seen_items_v1_' + (((typeof getCanonicalEmail === 'function' && getCanonicalEmail(state.user)) || 'guest'));
+      const seen = JSON.parse(localStorage.getItem(seenKey) || '{}');
+      Object.keys(seen).forEach(k => {
+        if ((mod === 'grammar' && (k.startsWith('gram') || k.startsWith('pat'))) ||
+            (mod === 'translation' && k.startsWith('trans')) ||
+            (mod === 'reading' && (k.startsWith('read') || k.startsWith('listen')))) {
+          delete seen[k];
+        }
+      });
+      localStorage.setItem(seenKey, JSON.stringify(seen));
+    } catch (e) {}
+    if (mod === 'grammar') renderGrammarAndPatterns();
+    if (mod === 'translation') renderTranslation();
+    if (mod === 'reading') renderReadingAndListening();
+    showToast('已重設學習進度，從頭重新開始');
+  }
+  updateResumeLabels();
+}
+
+// Track scroll position softly for grammar/translation/reading
+let _resumeScrollTimer = null;
+window.addEventListener('scroll', () => {
+  if (!hasUserSelectedFilter) return;
+  if (!['grammar', 'translation', 'reading'].includes(activeTab)) return;
+  clearTimeout(_resumeScrollTimer);
+  _resumeScrollTimer = setTimeout(() => {
+    if (window.scrollY > 120) saveModuleCheckpoint(activeTab, Math.round(window.scrollY));
+  }, 450);
+}, { passive: true });
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
