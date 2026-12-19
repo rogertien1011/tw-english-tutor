@@ -3683,6 +3683,20 @@ function syncModeVisualLabels(mode) {
     const titleEl = btn.querySelector('div');
     if (titleEl && qMap[d]) titleEl.textContent = qMap[d];
   });
+
+  // Link Mock Exam category cards strictly with filter mode
+  document.querySelectorAll('.mock-type-opt').forEach(btn => {
+    const mt = btn.dataset.mtype;
+    if (mode === 'grade_only') {
+      btn.classList.toggle('hidden', mt === 'GEPT');
+    } else if (mode === 'gept_only') {
+      btn.classList.toggle('hidden', mt !== 'GEPT');
+    } else if (mode === 'exam_only') {
+      btn.classList.toggle('hidden', mt === 'GEPT');
+    } else {
+      btn.classList.remove('hidden');
+    }
+  });
 }
 
 function applyGlobalFilterMode() {
@@ -3884,6 +3898,21 @@ window.addEventListener('scroll', () => {
   }, 450);
 }, { passive: true });
 
+function formatSectionForMode(sec, item) {
+  const mode = (document.getElementById('global-filter-mode') || {}).value || 'both';
+  let s = String(sec || '');
+  if (mode === 'grade_only') {
+    s = s.replace(/GEPT\s*(初級|中高級|中級|高級)?\s*[・•]?\s*/g, '').replace(/\/高級/g, '').trim();
+    if (!s && item && item.grade) s = `${item.grade} 年級`;
+  } else if (mode === 'gept_only') {
+    s = s.replace(/\d+-\d+\s*年級\s*[・•]?\s*/g, '').replace(/CAP|GSAT|AST/g, '').trim();
+    if (!s && item && item.gept) s = `GEPT ${item.gept}`;
+  } else if (mode === 'exam_only') {
+    s = s.replace(/GEPT\s*(初級|中高級|中級|高級)?\s*[・•]?\s*/g, '').trim();
+  }
+  return s || sec || '綜合題型';
+}
+
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
 
@@ -3896,42 +3925,42 @@ const MOCK_BANK = [{"id":"gept_i2","exam":"GEPT","scope":"中級","section":"GEP
   const cleanWords = (lvlMin, lvlMax, minLen = 2) =>
     VOCAB.filter(v => v.lvl >= lvlMin && v.lvl <= lvlMax && !v.w.includes('/') && !v.w.includes('(') && v.w.length >= minLen && v.zh);
 
-  const pickSamePosDists = (pool, target, seed, count = 3) => {
-    const tPos = target.pos;
-    const tLen = target.w.length;
-    const tLow = target.w.toLowerCase();
-    const pref2 = tLow.slice(0, 2);
-    const suf3 = tLen >= 5 ? tLow.slice(-3) : '';
-    const isHigh = target.lvl >= 3; // GEPT 中級以上 / 學測 / 分科指考
-
-    // Priority tiers for razor-sharp exam discrimination:
-    // Tier 1 (high levels): exact POS + same 2-letter prefix OR same 3-letter suffix (morphology trap!)
-    let tier1 = isHigh ? pool.filter(v => {
-      if (v.id === target.id || v.pos !== tPos) return false;
-      const vl = v.w.toLowerCase();
-      return (vl.startsWith(pref2) || (suf3 && vl.endsWith(suf3))) && Math.abs(v.w.length - tLen) <= 3;
-    }) : [];
-    // Tier 2: exact POS + very close word length
-    let tier2 = pool.filter(v => v.id !== target.id && v.pos === tPos && Math.abs(v.w.length - tLen) <= 2);
-    // Tier 3: exact POS
-    let tier3 = pool.filter(v => v.id !== target.id && v.pos === tPos);
-    const combined = [...tier1, ...tier2, ...tier3, ...pool.filter(v => v.id !== target.id)];
-
-    const out = [];
-    const seenZh = new Set([shortZh(target.zh)]);
-    const seenW = new Set([tLow]);
-    const n = combined.length;
-    let start = tier1.length >= 3 ? (Math.abs(seed) % tier1.length) : (Math.abs(seed * 7 + target.id * 3) % Math.max(1, n));
-    for (let k = 0; k < n && out.length < count; k++) {
-      const cand = combined[(start + k) % n];
-      if (!cand) continue;
-      const cz = shortZh(cand.zh);
-      const cw = cand.w.toLowerCase();
-      if (!seenZh.has(cz) && !seenW.has(cw)) {
-        seenZh.add(cz);
-        seenW.add(cw);
-        out.push(cand);
+  // Pre-indexed O(1) POS pools for fast 100,000+ bank hydration
+  const _posCache = new WeakMap();
+  const getPosPool = (pool, pos) => {
+    let m = _posCache.get(pool);
+    if (!m) {
+      m = new Map();
+      for (let i = 0; i < pool.length; i++) {
+        const w = pool[i];
+        let arr = m.get(w.pos);
+        if (!arr) { arr = []; m.set(w.pos, arr); }
+        arr.push(w);
       }
+      _posCache.set(pool, m);
+    }
+    const bucket = m.get(pos);
+    return (bucket && bucket.length >= 4) ? bucket : pool;
+  };
+
+  const pickSamePosDists = (pool, target, seed, count = 3) => {
+    const src = getPosPool(pool, target.pos);
+    const n = src.length;
+    const out = [];
+    const tW = target.w.toLowerCase();
+    let idx = Math.abs(seed * 7 + target.id * 3) % n;
+    const step = (n > 7) ? 3 : 1;
+    let tries = 0;
+    while (out.length < count && tries < n) {
+      const cand = src[idx];
+      idx = (idx + step) % n;
+      tries++;
+      if (!cand || cand.id === target.id) continue;
+      const cw = cand.w.toLowerCase();
+      if (cw === tW) continue;
+      let dup = false;
+      for (let j = 0; j < out.length; j++) { if (out[j].id === cand.id) { dup = true; break; } }
+      if (!dup) out.push(cand);
     }
     return out;
   };
@@ -3971,7 +4000,7 @@ const MOCK_BANK = [{"id":"gept_i2","exam":"GEPT","scope":"中級","section":"GEP
   const places = ['Taipei', 'Taichung', 'Tainan', 'Kaohsiung', 'Hualien', 'Yilan', 'Kyoto', 'Seoul', 'London', 'Toronto', 'Sydney', 'Singapore'];
 
   // 1. GRAMMAR_BANK -> 10,050 items
-  const TARGET_10K = 10050;
+  const TARGET_10K = 100050; // Scaled to 100,000+ items per bank
   let gIdx = GRAMMAR_BANK.length + 1;
   while (GRAMMAR_BANK.length < TARGET_10K) {
     const lvl = (gIdx % 6) + 1;
@@ -4338,7 +4367,7 @@ document.getElementById('btn-start-mock').addEventListener('click', () => {
   cont.innerHTML = qs.map((q, i) => `
     <div id="mock-card-${i}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 transition-all">
       <div class="flex items-center justify-between flex-wrap gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">第 ${i+1} 題・${escapeHtml(q.section)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">第 ${i+1} 題・${escapeHtml(formatSectionForMode(q.section, q))}</span>
         ${q.script ? `<button type="button" onclick="speakWord('${escapeAttr(q.script)}', 0.9)" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">🔊 播放聽力題音檔</button>` : ''}
       </div>
       ${q.passage ? `<div class="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm leading-relaxed text-slate-800">${escapeHtml(q.passage)}</div>` : ''}
