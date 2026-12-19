@@ -1607,10 +1607,21 @@ async function handleLineOAuthCallback() {
 
   try {
     const redirectUri = window.location.origin + window.location.pathname;
+    // Always clear any previous Supabase session (e.g. teacher Gmail) before logging in via LINE
+    try { await sb.auth.signOut(); } catch (e) {}
+
     const { data, error } = await sb.functions.invoke('line-auth', {
       body: { code, redirect_uri: redirectUri }
     });
     if (error || !data || !data.profile) throw (error || new Error('LINE 驗證失敗'));
+
+    // Establish the LINE user's own Supabase Auth session if Edge Function returned a token/link
+    try {
+      const tokenHash = data.hashed_token || (data.properties && data.properties.hashed_token) || '';
+      if (tokenHash) {
+        await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+      }
+    } catch (e) {}
     const incomingUid = data.profile.userId || '';
     const incomingEmail = ((data.user && data.user.email) || `line_${incomingUid}@line.local`).trim().toLowerCase();
     const isSameLineAccount = !!(state.user && state.user.provider === 'line' && incomingUid && state.user.lineUserId === incomingUid);
@@ -3581,8 +3592,12 @@ async function syncExistingLineProfileAndEnforceEmail(showGuideAfter = false) {
   if (needsRealEmailPrompt() && sb) {
     try {
       const { data: sessionData } = await sb.auth.getSession();
-      const uid = sessionData && sessionData.session && sessionData.session.user && sessionData.session.user.id;
-      if (uid) {
+      const sUser = sessionData && sessionData.session && sessionData.session.user;
+      const uid = sUser && sUser.id;
+      const sEmail = (sUser && sUser.email || '').trim().toLowerCase();
+      const curEmail = (state.user && state.user.email || '').trim().toLowerCase();
+      // CRITICAL: Only read profiles if Supabase session belongs to the SAME user as state.user!
+      if (uid && sEmail && curEmail && sEmail === curEmail) {
         const { data: prof } = await sb.from('profiles').select('email,display_name').eq('id', uid).maybeSingle();
         if (prof && isValidRealEmail(prof.email)) {
           state.user.contactEmail = prof.email.trim().toLowerCase();
@@ -3611,8 +3626,14 @@ async function upsertProfileToCloud() {
   try {
     if (!sb || !state.user) return { ok: false, error: '未連線 Supabase' };
     const { data: sessionData } = await sb.auth.getSession();
-    const uid = sessionData && sessionData.session && sessionData.session.user && sessionData.session.user.id;
+    const sUser = sessionData && sessionData.session && sessionData.session.user;
+    const uid = sUser && sUser.id;
+    const sEmail = (sUser && sUser.email || '').trim().toLowerCase();
+    const curEmail = (state.user && state.user.email || '').trim().toLowerCase();
     if (!uid) return { ok: false, error: '找不到登入 Session' };
+    if (sEmail && curEmail && sEmail !== curEmail) {
+      return { ok: false, error: 'Session 與目前帳號不一致，已略過覆蓋' };
+    }
     const displayName = (state.user.displayName || state.user.name || '').trim();
     const realEmail = getCanonicalEmail(state.user) || state.user.email || '';
     const { error } = await sb.from('profiles').upsert({
