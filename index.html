@@ -1927,31 +1927,98 @@ document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
 });
 
 // Global Level Sync
+const GRADE_TO_GEPT_MAP = {
+  all: 'all', '1-6': '初級', '7-9': '初級', '10-12': '中級',
+  g1: '初級', g2: '初級', g3: '初級', g4: '初級', g5: '初級', g6: '初級',
+  g7: '初級', g8: '初級', g9: '初級',
+  g10: '中級', g11: '中級', g12: '高級'
+};
+const GRADE_TO_QUIZ_DIFF = {
+  all: 'L1-6', '1-6': 'L1-2', '7-9': 'L1-2', '10-12': 'L3-4',
+  g1: 'L1-2', g2: 'L1-2', g3: 'L1-2', g4: 'L1-2', g5: 'L1-2', g6: 'L1-2',
+  g7: 'L1-2', g8: 'L1-2', g9: 'L1-2',
+  g10: 'L3-4', g11: 'L3-4', g12: 'L5-6'
+};
+function syncQuizDiffHighlight(diffVal) {
+  if (!diffVal) return;
+  quizConfig.diff = diffVal;
+  document.querySelectorAll('.diff-opt').forEach(b => {
+    const hit = b.dataset.diff === diffVal;
+    b.classList.toggle('border-indigo-600', hit);
+    b.classList.toggle('bg-indigo-50/60', hit);
+    b.classList.toggle('border-slate-200', !hit);
+  });
+}
+function syncLearnLvlButtons(lvlVal) {
+  document.querySelectorAll('.lvl-btn, .level-pill').forEach(b => {
+    const hit = (b.dataset.lvl || b.dataset.level) === String(lvlVal);
+    b.classList.toggle('bg-indigo-600', hit);
+    b.classList.toggle('text-white', hit);
+    b.classList.toggle('bg-slate-100', !hit);
+    b.classList.toggle('text-slate-700', !hit);
+  });
+}
+function syncMockUIToConfig() {
+  document.querySelectorAll('.mock-type-opt').forEach(b => {
+    const hit = b.dataset.mtype === mockConfig.mtype;
+    b.classList.toggle('border-indigo-600', hit);
+    b.classList.toggle('bg-indigo-50/60', hit);
+    b.classList.toggle('border-slate-200', !hit);
+  });
+  if (typeof updateMockScopeOptions === 'function') updateMockScopeOptions();
+  const msel = document.getElementById('mock-scope-select');
+  if (msel && mockConfig.scope) {
+    const exists = Array.from(msel.options).some(o => o.value === mockConfig.scope);
+    if (exists) msel.value = mockConfig.scope;
+  }
+}
 function syncAllGradeSelectors(val) {
   if (!val) return;
   unlockWithFilterSelection();
-  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => {
+  const modeEl = document.getElementById('global-filter-mode');
+  const mode = modeEl ? modeEl.value : 'both';
+
+  ['global-level-select', 'learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = val;
   });
+
+  // In 'both' mode, keep GEPT dropdowns linked to the selected grade; in 'grade_only', keep them at 'all'
+  const geptTarget = (mode === 'both') ? (GRADE_TO_GEPT_MAP[val] || 'all') : 'all';
+  ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = geptTarget;
+  });
+
+  // Sync Quiz difficulty button highlight
+  syncQuizDiffHighlight(GRADE_TO_QUIZ_DIFF[val] || 'L1-6');
+
+  // Sync Mock Exam type & scope
+  if (val === 'g7' || val === 'g8' || val === 'g9' || val === '7-9') {
+    mockConfig.mtype = 'CAP'; mockConfig.scope = val === 'g9' ? 'master' : 'all';
+  } else if (val === 'g10' || val === 'g11' || val === '10-12') {
+    mockConfig.mtype = 'GSAT'; mockConfig.scope = 'core';
+  } else if (val === 'g12') {
+    mockConfig.mtype = 'AST'; mockConfig.scope = 'adv';
+  } else if (val !== 'all') {
+    mockConfig.mtype = 'GEPT'; mockConfig.scope = '初級';
+  }
+  syncMockUIToConfig();
+
   learnFilter.grade = val;
   learnFilter.lvl = 'all';
+  syncLearnLvlButtons('all');
   applyLearnFilter();
   if (activeTab === 'grammar') renderGrammarAndPatterns();
   if (activeTab === 'translation') renderTranslation();
   if (activeTab === 'reading') renderReadingAndListening();
-  showToast(`已切換至：${GRADE_LABELS[val] || val}`);
+  showToast(`已切換至：${GRADE_LABELS[val] || val}${mode === 'both' && geptTarget !== 'all' ? '（連動 GEPT ' + geptTarget + '）' : ''}`);
 }
 document.getElementById('global-level-select').addEventListener('change', (e) => syncAllGradeSelectors(e.target.value));
 const lgs = document.getElementById('learn-grade-select');
 if (lgs) lgs.addEventListener('change', (e) => {
   if (!e.target.value) return;
-  unlockWithFilterSelection();
-  learnFilter.grade = e.target.value;
-  learnFilter.lvl = 'all';
-  document.getElementById('global-level-select').value = e.target.value;
-  applyLearnFilter();
-  showToast(`單字篩選：${GRADE_LABELS[e.target.value] || e.target.value}`);
+  syncAllGradeSelectors(e.target.value);
 });
 
 // ==================== LEARN MODULE ====================
@@ -2296,7 +2363,10 @@ document.getElementById('subtab-pat-learn').addEventListener('click', () => {
   document.getElementById('subtab-gram-quiz').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
 });
 document.getElementById('gram-grade-filter').addEventListener('change', renderGrammarAndPatterns);
-document.getElementById('gram-gept-filter').addEventListener('change', renderGrammarAndPatterns);
+document.getElementById('gram-gept-filter').addEventListener('change', (e) => {
+  ['trans-gept-filter', 'rl-gept-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = e.target.value; });
+  renderGrammarAndPatterns();
+});
 
 // ==================== TRANSLATION MODULE ====================
 function renderTranslation() {
@@ -3590,9 +3660,11 @@ function applyGlobalFilterMode() {
     ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = 'all';
     });
-    if (gradeEl) syncAllGradeSelectors(gradeEl.value);
+    if (gradeEl && gradeEl.value) syncAllGradeSelectors(gradeEl.value);
+    else { hasUserSelectedFilter = false; enforceFilterGateView(activeTab); }
   } else {
-    if (gradeEl) syncAllGradeSelectors(gradeEl.value);
+    if (gradeEl && gradeEl.value) syncAllGradeSelectors(gradeEl.value);
+    else { hasUserSelectedFilter = false; enforceFilterGateView(activeTab); }
   }
 }
 
@@ -3602,50 +3674,55 @@ function syncFromGlobalExam(examVal) {
   const geptMap = { GEPT_E: '初級', GEPT_I: '中級', GEPT_HI: '中高級', GEPT_A: '高級' };
   const labelMap = { CAP: '國中教育會考', GSAT: '大學學測', AST: '高中分科測驗', GEPT_E: 'GEPT 初級', GEPT_I: 'GEPT 中級', GEPT_HI: 'GEPT 中高級', GEPT_A: 'GEPT 高級' };
 
+  const setAllGrades = (v) => {
+    ['learn-grade-select', 'gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter', 'quiz-grade-select'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = v;
+    });
+  };
+  const setAllGepts = (v) => {
+    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = v;
+    });
+  };
+
   if (geptMap[examVal]) {
     const gp = geptMap[examVal];
-    ['gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.value = 'all';
-    });
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.value = gp;
-    });
+    setAllGrades('all');
+    setAllGepts(gp);
     learnFilter.grade = 'all';
     learnFilter.lvl = examVal === 'GEPT_E' ? '1' : examVal === 'GEPT_I' ? '3' : examVal === 'GEPT_HI' ? '5' : '6';
+    syncLearnLvlButtons(learnFilter.lvl);
+    syncQuizDiffHighlight(examVal === 'GEPT_E' ? 'L1-2' : examVal === 'GEPT_I' ? 'L3-4' : 'L5-6');
     mockConfig.mtype = 'GEPT';
     mockConfig.scope = gp;
   } else if (examVal === 'CAP') {
-    ['gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '7-9'; });
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+    setAllGrades('7-9');
+    setAllGepts('all');
     learnFilter.grade = '7-9'; learnFilter.lvl = 'all';
+    syncLearnLvlButtons('all');
+    syncQuizDiffHighlight('L1-2');
     mockConfig.mtype = 'CAP'; mockConfig.scope = 'all';
   } else if (examVal === 'GSAT') {
-    ['gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '10-12'; });
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '中級'; });
-    learnFilter.grade = 'g11'; learnFilter.lvl = 'all';
+    setAllGrades('10-12');
+    setAllGepts('中級');
+    learnFilter.grade = '10-12'; learnFilter.lvl = 'all';
+    syncLearnLvlButtons('all');
+    syncQuizDiffHighlight('L1-5');
     mockConfig.mtype = 'GSAT'; mockConfig.scope = 'core';
   } else if (examVal === 'AST') {
-    ['gram-grade-filter', 'trans-grade-filter', 'rl-grade-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '10-12'; });
-    ['gram-gept-filter', 'trans-gept-filter', 'rl-gept-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '高級'; });
+    setAllGrades('g12');
+    setAllGepts('高級');
     learnFilter.grade = 'g12'; learnFilter.lvl = 'all';
+    syncLearnLvlButtons('all');
+    syncQuizDiffHighlight('L5-6');
     mockConfig.mtype = 'AST'; mockConfig.scope = 'adv';
   }
 
   applyLearnFilter();
-  if (activeTab === 'grammar') renderGrammarAndPatterns();
-  if (activeTab === 'translation') renderTranslation();
-  if (activeTab === 'reading') renderReadingAndListening();
-  if (activeTab === 'mock') {
-    document.querySelectorAll('.mock-type-opt').forEach(b => {
-      const hit = b.dataset.mtype === mockConfig.mtype;
-      b.classList.toggle('border-indigo-600', hit);
-      b.classList.toggle('bg-indigo-50/60', hit);
-      b.classList.toggle('border-slate-200', !hit);
-    });
-    updateMockScopeOptions();
-    const msel = document.getElementById('mock-scope-select');
-    if (msel && mockConfig.scope) msel.value = mockConfig.scope;
-  }
+  renderGrammarAndPatterns();
+  renderTranslation();
+  renderReadingAndListening();
+  syncMockUIToConfig();
   showToast(`已單獨切換為：${labelMap[examVal] || examVal}`);
 }
 
