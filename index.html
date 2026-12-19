@@ -1378,6 +1378,12 @@ async function handleSupabaseEmailAuth(email, password) {
     const res = await sb.auth.signUp({ email, password });
     if (res.error) throw res.error;
     data = res.data;
+    // Notify teachers about brand-new Email student registration (fire-and-forget)
+    notifyTeachersNewStudent({
+      name: (state.user && (state.user.displayName || state.user.name)) || (email || '').split('@')[0],
+      email,
+      provider: 'email'
+    });
   } else if (error) {
     throw error;
   }
@@ -1393,6 +1399,46 @@ async function sendEmailViaSupabase(to, subject, body) {
 
 
 const TEACHER_EMAILS = ['rogertien1011@gmail.com', 'mirtien1002@gmail.com'];
+
+async function notifyTeachersNewStudent({ name, email, provider }) {
+  try {
+    const cleanMail = (email || '').trim().toLowerCase();
+    if (!cleanMail || cleanMail.endsWith('@line.local')) return;
+    if (TEACHER_EMAILS.includes(cleanMail)) return; // never notify for teacher accounts
+    const flagKey = 'mir_notified_teacher_v1_' + cleanMail;
+    if (localStorage.getItem(flagKey) === '1') return; // avoid duplicate emails
+
+    const displayName = (name || cleanMail.split('@')[0] || '新學員').trim();
+    const loginMethod = provider === 'line' ? 'LINE 登入（已補填 Email）' : 'Email 註冊';
+    const ts = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
+    const subject = `【MIR英語家教】新學員註冊通知：${displayName}`;
+    const body = [
+      `老師您好，`,
+      ``,
+      `MIR英語家教全能教室剛有新的學生完成註冊，資訊如下：`,
+      `・學生姓名：${displayName}`,
+      `・聯絡信箱：${cleanMail}`,
+      `・登入方式：${loginMethod}`,
+      `・註冊時間：${ts}`,
+      ``,
+      `您現在可以前往教室的「學生紀錄」或「老師寄卷」分頁查看並派發作業卷：`,
+      `https://tw-english-tutor.vercel.app`,
+      ``,
+      `（此為系統自動通知信）`
+    ].join('\n');
+
+    let anyOk = false;
+    for (const teacherMail of TEACHER_EMAILS) {
+      try {
+        await sendEmailViaSupabase(teacherMail, subject, body);
+        anyOk = true;
+      } catch (e) {}
+    }
+    if (anyOk) {
+      try { localStorage.setItem(flagKey, '1'); } catch (e) {}
+    }
+  } catch (e) {}
+}
 function resolveUserRole(email) {
   const e = (email || '').trim().toLowerCase();
   return TEACHER_EMAILS.includes(e) ? 'teacher' : 'student';
@@ -3852,6 +3898,11 @@ if (forceEmailForm) {
       mergeProgressByEmail(emailVal);
       saveState();
       const res = await upsertProfileToCloud();
+      notifyTeachersNewStudent({
+        name: nameVal || state.user.displayName || state.user.name,
+        email: emailVal,
+        provider: 'line'
+      });
       if (!res.ok) {
         showToast(`信箱已存於本機（雲端同步提示：${res.error}）`);
       } else {
